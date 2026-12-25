@@ -36,6 +36,18 @@
     <string name="onboarding_checking_server">Checking your server…</string>
     <string name="onboarding_connected">You\'re connected</string>
 
+    <!-- Connection errors -->
+    <string name="connection_invalid_config">The server address or password isn\'t valid. Check the address format and try again.</string>
+    <string name="connection_server_error_format">The server returned HTTP %1$d: %2$s</string>
+    <string name="connection_protocol_error">The server returned data Rebubble couldn\'t understand. Confirm this is a BlueBubbles server and update Rebubble.</string>
+    <string name="connection_error_detail_format">Details: %1$s</string>
+    <string name="connection_unexpected_error_format">Unexpected error while connecting: %1$s</string>
+    <string name="connection_unknown_error_detail">unknown error</string>
+    <string name="connection_unknown_host">The server hostname couldn\'t be found. Check the address and your DNS or Tailnet configuration.</string>
+    <string name="connection_refused">The server refused the connection. Check that BlueBubbles is running and that the port and firewall are correct.</string>
+    <string name="connection_timeout">Connecting to the server timed out. Check your network, Tailnet, or firewall.</string>
+    <string name="connection_tls_error_format">The secure connection failed: %1$s</string>
+
     <!-- Chat list -->
     <string name="search_conversations">Search conversations</string>
     <string name="search_coming_soon">Search is coming soon.</string>

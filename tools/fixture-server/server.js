@@ -206,7 +206,7 @@ app.get("/api/v1/server/info", requireGuid, (_req, res) => {
       proxy_service: "dynamic-dns",
       detected_icloud: "fixture@icloud.com",
       detected_imessage: "fixture@icloud.com",
-      macos_time_sync: 0,
+      macos_time_sync: 0.069231,
       local_ipv4s: ["10.0.2.2"],
       local_ipv6s: [],
     }),

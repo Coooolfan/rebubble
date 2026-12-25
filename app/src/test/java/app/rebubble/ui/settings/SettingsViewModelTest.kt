@@ -132,12 +132,12 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `test connection failure sets failure snackbar`() {
+    fun `test connection failure sets specific failure snackbar`() {
         server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AT_START))
         val vm = viewModel()
         vm.testConnection()
         val msg = awaitSnackbar(vm) { it.contains("Couldn't") }
-        assertEquals(context.getString(R.string.settings_connection_failed), msg)
+        assertTrue(msg.startsWith(context.getString(R.string.onboarding_unreachable)))
     }
 
     @Test

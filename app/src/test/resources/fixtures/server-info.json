@@ -11,7 +11,7 @@
     "proxy_service": "dynamic-dns",
     "detected_icloud": "user@icloud.com",
     "detected_imessage": "user@icloud.com",
-    "macos_time_sync": 0,
+    "macos_time_sync": 0.069231,
     "local_ipv4s": ["192.168.1.42"],
     "local_ipv6s": ["fe80::1"]
   }

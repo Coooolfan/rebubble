@@ -18,6 +18,7 @@ import app.rebubble.data.sync.SyncScheduling
 import app.rebubble.data.sync.SyncStatus
 import app.rebubble.data.sync.SyncStatusTracker
 import app.rebubble.notifications.FcmSetupResult
+import app.rebubble.ui.common.ConnectionErrorFormatter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -137,11 +138,11 @@ class SettingsViewModel @Inject constructor(
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (failure: Exception) {
                 _uiState.update {
                     it.copy(
                         connectionBusy = false,
-                        snackbarMessage = appContext.getString(R.string.settings_connection_failed),
+                        snackbarMessage = ConnectionErrorFormatter.describe(appContext, failure),
                     )
                 }
             }

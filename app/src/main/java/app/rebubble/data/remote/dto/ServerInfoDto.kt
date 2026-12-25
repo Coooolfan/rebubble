@@ -20,7 +20,7 @@ data class ServerInfoDto(
     @SerialName("proxy_service") val proxyService: String? = null,
     @SerialName("detected_icloud") val detectedIcloud: String? = null,
     @SerialName("detected_imessage") val detectedImessage: String? = null,
-    @SerialName("macos_time_sync") val macosTimeSync: Long? = null,
+    @SerialName("macos_time_sync") val macosTimeSync: Double? = null,
     @SerialName("local_ipv4s") val localIpv4s: List<String> = emptyList(),
     @SerialName("local_ipv6s") val localIpv6s: List<String> = emptyList()
 )

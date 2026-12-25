@@ -118,7 +118,7 @@ class OnboardingViewModelTest {
     private fun enqueueServerInfoOk() {
         server.enqueue(
             MockResponse().setResponseCode(200).setBody(
-                """{"status":200,"message":"Success","data":{"computer_id":"c","os_version":"14.0","server_version":"1.9.0","private_api":true,"helper_connected":true}}""",
+                """{"status":200,"message":"Success","data":{"computer_id":"c","os_version":"14.0","server_version":"1.9.0","private_api":true,"helper_connected":true,"macos_time_sync":0.069231}}""",
             ),
         )
     }
@@ -186,11 +186,48 @@ class OnboardingViewModelTest {
     }
 
     @Test
-    fun `IOException yields Unreachable state with exact copy`() = runBlocking {
+    fun `connection refusal yields a specific network error`() = runBlocking {
         val vm = viewModel()
         vm.connectManual(url = "http://127.0.0.1:1", password = "pw")
         val err = vm.awaitTerminal() as OnboardingUiState.Unreachable
-        assertEquals(appContext.getString(R.string.onboarding_unreachable), err.message)
+        assertEquals(appContext.getString(R.string.connection_refused), err.message)
+        assertEquals(0, reconcileCalls.get())
+    }
+
+    @Test
+    fun `server error response shows status and server-provided detail`() = runBlocking {
+        server.enqueue(
+            MockResponse().setResponseCode(500).setBody(
+                """{"status":500,"message":"Server Error","error":{"type":"SERVER_ERROR","message":"database locked"}}""",
+            ),
+        )
+
+        val vm = viewModel()
+        vm.connectManual(url = serverUrl(), password = "pw")
+        val err = vm.awaitTerminal() as OnboardingUiState.Unreachable
+
+        assertEquals(
+            appContext.getString(R.string.connection_server_error_format, 500, "database locked"),
+            err.message,
+        )
+        assertEquals(0, reconcileCalls.get())
+    }
+
+    @Test
+    fun `malformed successful response shows protocol error with details`() = runBlocking {
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"status":200,"message":"Success","data":{}}""",
+            ),
+        )
+
+        val vm = viewModel()
+        vm.connectManual(url = serverUrl(), password = "pw")
+        val err = vm.awaitTerminal() as OnboardingUiState.Unreachable
+
+        val prefix = appContext.getString(R.string.connection_protocol_error)
+        assertTrue(err.message.startsWith(prefix + "\n"))
+        assertTrue(err.message.length > prefix.length + 1)
         assertEquals(0, reconcileCalls.get())
     }
 

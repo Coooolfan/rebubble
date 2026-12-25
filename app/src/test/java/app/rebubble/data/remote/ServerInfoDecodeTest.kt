@@ -30,6 +30,7 @@ class ServerInfoDecodeTest {
         assertTrue(info.helperConnected)
         assertEquals("dynamic-dns", info.proxyService)
         assertEquals("user@icloud.com", info.detectedIcloud)
+        assertEquals(0.069231, requireNotNull(info.macosTimeSync), 0.000001)
         assertEquals(listOf("192.168.1.42"), info.localIpv4s)
         assertEquals(listOf("fe80::1"), info.localIpv6s)
     }

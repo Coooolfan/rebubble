@@ -8,12 +8,12 @@ import app.rebubble.data.remote.api.AuthError
 import app.rebubble.data.remote.api.BlueBubblesApi
 import app.rebubble.data.remote.api.apiCall
 import app.rebubble.data.remote.dto.requests.MessageQueryRequest
-import app.rebubble.data.repo.InvalidServerConfigException
 import app.rebubble.data.repo.ServerConfigRepository
 import app.rebubble.data.sync.SyncOutcome
 import app.rebubble.data.sync.SyncStatusTracker
 import app.rebubble.data.sync.SyncWatermarkStore
 import app.rebubble.notifications.FcmSetupResult
+import app.rebubble.ui.common.ConnectionErrorFormatter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -28,7 +28,6 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
-import java.io.IOException
 import javax.inject.Inject
 
 /** First-sync reconcile seam — production binds to [app.rebubble.data.sync.Reconciler.reconcile]. */
@@ -137,6 +136,8 @@ class OnboardingViewModel @Inject constructor(
         try {
             serverConfigRepository.save(url, password)
             serverConfigRepository.refreshServerInfo()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (_: AuthError) {
             _uiState.value = OnboardingUiState.PasswordError(
                 url = url,
@@ -144,25 +145,11 @@ class OnboardingViewModel @Inject constructor(
                 message = appContext.getString(R.string.onboarding_password_rejected),
             )
             return
-        } catch (_: IOException) {
+        } catch (failure: Exception) {
             _uiState.value = OnboardingUiState.Unreachable(
                 url = url,
                 password = password,
-                message = appContext.getString(R.string.onboarding_unreachable),
-            )
-            return
-        } catch (_: InvalidServerConfigException) {
-            _uiState.value = OnboardingUiState.Unreachable(
-                url = url,
-                password = password,
-                message = appContext.getString(R.string.onboarding_unreachable),
-            )
-            return
-        } catch (_: Exception) {
-            _uiState.value = OnboardingUiState.Unreachable(
-                url = url,
-                password = password,
-                message = appContext.getString(R.string.onboarding_unreachable),
+                message = ConnectionErrorFormatter.describe(appContext, failure),
             )
             return
         }

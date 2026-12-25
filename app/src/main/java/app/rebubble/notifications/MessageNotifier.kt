@@ -112,7 +112,9 @@ class MessageNotifier @Inject constructor(
         val title = resolveChatTitle(chat, participants, contactsByAddress)
         val isGroup = chat.style == GROUP_CHAT_STYLE
 
-        val user = Person.Builder().setName(USER_DISPLAY_NAME).build()
+        val user = Person.Builder()
+            .setName(context.getString(R.string.notification_you))
+            .build()
         val style = NotificationCompat.MessagingStyle(user)
             .setGroupConversation(isGroup)
         if (isGroup) {
@@ -134,8 +136,9 @@ class MessageNotifier @Inject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
+        val replyLabel = context.getString(R.string.notification_reply)
         val replyRemoteInput = RemoteInput.Builder(KEY_REPLY)
-            .setLabel(REPLY_LABEL)
+            .setLabel(replyLabel)
             .build()
         val replyPendingIntent = PendingIntent.getBroadcast(
             context,
@@ -147,7 +150,7 @@ class MessageNotifier @Inject constructor(
         )
         val replyAction = NotificationCompat.Action.Builder(
             android.R.drawable.ic_menu_send,
-            REPLY_LABEL,
+            replyLabel,
             replyPendingIntent,
         )
             .addRemoteInput(replyRemoteInput)
@@ -180,11 +183,11 @@ class MessageNotifier @Inject constructor(
     private fun postSummaryNotification() {
         val summary = NotificationCompat.Builder(context, NotificationChannels.MESSAGES)
             .setSmallIcon(R.drawable.ic_stat_rebubble)
-            .setContentTitle(SUMMARY_TITLE)
-            .setContentText(SUMMARY_TEXT)
+            .setContentTitle(context.getString(R.string.app_name))
+            .setContentText(context.getString(R.string.notification_summary_text))
             .setStyle(
                 NotificationCompat.InboxStyle()
-                    .setSummaryText(SUMMARY_TEXT),
+                    .setSummaryText(context.getString(R.string.notification_summary_text)),
             )
             .setGroup(NotificationChannels.GROUP_KEY)
             .setGroupSummary(true)
@@ -203,7 +206,8 @@ class MessageNotifier @Inject constructor(
         row: MessageEntity,
         contactsByAddress: Map<String, ContactEntity>,
     ): NotificationCompat.MessagingStyle.Message {
-        val text = row.text?.takeIf { it.isNotBlank() } ?: ATTACHMENT_PLACEHOLDER
+        val text = row.text?.takeIf { it.isNotBlank() }
+            ?: context.getString(R.string.notification_attachment)
         // null person ⇒ attributed to the MessagingStyle user ("You"). Avatars skipped for M1.
         val person: Person? = if (row.isFromMe) {
             null
@@ -212,7 +216,7 @@ class MessageNotifier @Inject constructor(
                 ?.let { addr ->
                     contactsByAddress.findByAddress(addr)?.displayName?.takeIf { it.isNotBlank() } ?: addr
                 }
-                ?: UNKNOWN_SENDER
+                ?: context.getString(R.string.notification_unknown_sender)
             Person.Builder().setName(name).build()
         }
         return NotificationCompat.MessagingStyle.Message(text, row.dateCreated, person)
@@ -224,12 +228,6 @@ class MessageNotifier @Inject constructor(
 
         private const val LOG_TAG = "MessageNotifier"
         private const val HISTORY_LIMIT = 10
-        private const val USER_DISPLAY_NAME = "You"
-        private const val UNKNOWN_SENDER = "Unknown"
-        private const val REPLY_LABEL = "Reply"
-        private const val ATTACHMENT_PLACEHOLDER = "Attachment"
-        private const val SUMMARY_TITLE = "Rebubble"
-        private const val SUMMARY_TEXT = "Messages"
         const val SUMMARY_NOTIFICATION_ID = 0x52424C45 // "RBLE"
     }
 }

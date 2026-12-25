@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import app.rebubble.MainActivity
+import app.rebubble.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -41,7 +42,7 @@ class SendFailureNotifierTest {
         assertNotNull(notification)
         assertEquals(NotificationChannels.ERRORS, notification!!.channelId)
         assertEquals(
-            SendFailureNotifier.CONTENT_TEXT,
+            context.getString(R.string.notification_send_failure_text),
             notification.extras.getCharSequence(android.app.Notification.EXTRA_TEXT)?.toString(),
         )
 

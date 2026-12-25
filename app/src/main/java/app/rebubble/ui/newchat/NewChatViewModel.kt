@@ -1,11 +1,14 @@
 package app.rebubble.ui.newchat
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.rebubble.R
 import app.rebubble.data.remote.api.ApiException
 import app.rebubble.data.remote.api.AuthError
 import app.rebubble.data.repo.ChatRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,6 +55,7 @@ fun isValidNewChatRecipient(input: String): Boolean {
 @HiltViewModel
 class NewChatViewModel @Inject constructor(
     private val chatRepository: ChatRepository,
+    @param:ApplicationContext private val appContext: Context,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(NewChatUiState())
@@ -93,25 +97,31 @@ class NewChatViewModel @Inject constructor(
                 throw e
             } catch (e: AuthError) {
                 _uiState.update {
-                    it.copy(isSending = false, errorMessage = "Check your server password in Settings.")
+                    it.copy(
+                        isSending = false,
+                        errorMessage = appContext.getString(R.string.new_chat_check_password),
+                    )
                 }
             } catch (e: ApiException) {
                 _uiState.update {
                     it.copy(
                         isSending = false,
-                        errorMessage = e.errorMessage ?: "Couldn't start the chat. Try again.",
+                        errorMessage = e.errorMessage ?: appContext.getString(R.string.new_chat_start_failed),
                     )
                 }
             } catch (e: IOException) {
                 _uiState.update {
                     it.copy(
                         isSending = false,
-                        errorMessage = "Couldn't reach the server. Check your connection and try again.",
+                        errorMessage = appContext.getString(R.string.new_chat_connection_failed),
                     )
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(isSending = false, errorMessage = "Couldn't start the chat. Try again.")
+                    it.copy(
+                        isSending = false,
+                        errorMessage = appContext.getString(R.string.new_chat_start_failed),
+                    )
                 }
             }
         }

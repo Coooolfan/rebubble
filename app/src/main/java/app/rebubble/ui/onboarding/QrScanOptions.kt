@@ -9,9 +9,9 @@ import com.journeyapps.barcodescanner.ScanOptions
  * is no QR *screen* of our own — a `QrScanScreen` composable used to live here that launched the
  * scanner from a `LaunchedEffect` behind a spinner, but it had zero call sites and was removed.
  */
-fun rebubbleQrScanOptions(): ScanOptions =
+fun rebubbleQrScanOptions(prompt: String): ScanOptions =
     ScanOptions()
         .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-        .setPrompt(OnboardingCopy.SCAN_QR)
+        .setPrompt(prompt)
         .setBeepEnabled(false)
         .setOrientationLocked(true)

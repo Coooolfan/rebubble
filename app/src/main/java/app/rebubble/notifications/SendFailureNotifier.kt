@@ -34,8 +34,8 @@ class SendFailureNotifier @Inject constructor(
 
         val notification = NotificationCompat.Builder(context, NotificationChannels.ERRORS)
             .setSmallIcon(R.drawable.ic_stat_rebubble)
-            .setContentTitle(CONTENT_TITLE)
-            .setContentText(CONTENT_TEXT)
+            .setContentTitle(context.getString(R.string.app_name))
+            .setContentText(context.getString(R.string.notification_send_failure_text))
             .setContentIntent(contentIntent)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_ERROR)
@@ -49,8 +49,6 @@ class SendFailureNotifier @Inject constructor(
     }
 
     companion object {
-        const val CONTENT_TITLE = "Rebubble"
-        const val CONTENT_TEXT = "Message not sent — open the chat to retry"
         private const val LOG_TAG = "SendFailureNotifier"
     }
 }

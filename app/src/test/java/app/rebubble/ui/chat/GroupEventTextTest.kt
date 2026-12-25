@@ -67,4 +67,19 @@ class GroupEventTextTest {
         assertEquals("Someone", resolveGroupEventSenderName(false, "+1", emptyMap()))
         assertEquals("Someone", resolveGroupEventSenderName(false, null, emptyMap()))
     }
+
+    @Test
+    fun `localized copy formats actor and fallback participant`() {
+        val copy = GroupEventCopy(
+            someone = "某人",
+            someoneCapitalized = "某人",
+            you = "你",
+            addedFormat = "%1\$s将%2\$s添加到会话",
+        )
+        assertEquals("你", resolveGroupEventSenderName(true, "+1", emptyMap(), copy))
+        assertEquals(
+            "你将某人添加到会话",
+            formatGroupEventText(1, 0, null, "你", "", copy),
+        )
+    }
 }

@@ -1,0 +1,134 @@
+<resources>
+    <!-- Common -->
+    <string name="back">返回</string>
+    <string name="settings">设置</string>
+    <string name="more_options">更多选项</string>
+    <string name="dismiss">关闭</string>
+    <string name="send">发送</string>
+    <string name="message">消息</string>
+    <string name="text_message">短信</string>
+    <string name="download">下载</string>
+    <string name="retry_download">重试下载</string>
+    <string name="attach_photo">添加照片</string>
+    <string name="open_conversation">打开会话</string>
+    <string name="group_conversation">群组会话</string>
+    <string name="message_options">消息选项</string>
+    <string name="hide_timestamp">隐藏时间戳</string>
+    <string name="show_timestamp">显示时间戳</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">连接到你的服务器</string>
+    <string name="onboarding_subtitle">连接到你的 BlueBubbles 服务器以同步会话。</string>
+    <string name="onboarding_scan_qr">扫描二维码</string>
+    <string name="onboarding_enter_manual">手动输入地址</string>
+    <string name="onboarding_server_address">服务器地址</string>
+    <string name="onboarding_password">密码</string>
+    <string name="onboarding_connect">连接</string>
+    <string name="onboarding_retry">重试</string>
+    <string name="onboarding_syncing">正在同步你的会话…</string>
+    <string name="onboarding_sync_failed">无法同步你的会话。请检查网络连接后重试。</string>
+    <string name="onboarding_notifications_limited">通知功能受限，将使用定期同步。</string>
+    <string name="onboarding_password_rejected">服务器未接受该密码。请在 BlueBubbles 服务器应用中检查密码。</string>
+    <string name="onboarding_unreachable">无法连接服务器。请检查地址，确保服务器在线。</string>
+    <string name="onboarding_qr_malformed">该二维码不是 BlueBubbles 服务器链接。请重试。</string>
+    <string name="onboarding_checking_server">正在检查服务器…</string>
+    <string name="onboarding_connected">已连接</string>
+
+    <!-- Chat list -->
+    <string name="search_conversations">搜索会话</string>
+    <string name="search_coming_soon">搜索功能即将推出。</string>
+    <string name="start_chat">发起聊天</string>
+    <string name="filter_all">全部</string>
+    <string name="filter_unread">未读</string>
+    <string name="filter_groups">群聊</string>
+    <string name="no_conversations">暂无会话</string>
+    <string name="no_unread_conversations">没有未读会话</string>
+    <string name="no_group_conversations">没有群聊</string>
+    <string name="empty_conversations_body">你收到的消息会显示在这里。</string>
+    <string name="attachment_preview">📎 附件</string>
+    <string name="group_event_preview">群聊动态</string>
+    <string name="group_event_named_preview">将群聊命名为“%1$s”</string>
+    <string name="time_now">刚刚</string>
+    <string name="time_minutes_format">%1$d分钟前</string>
+    <plurals name="unread_messages_count">
+        <item quantity="other">%1$d条未读消息</item>
+    </plurals>
+
+    <!-- Sync status -->
+    <string name="syncing">正在同步…</string>
+    <string name="sync_issue_retrying">同步出现问题，正在重试</string>
+
+    <!-- Conversation -->
+    <string name="not_sent_retry">未发送，点按重试</string>
+    <string name="not_sent">未发送</string>
+    <string name="sending">发送中</string>
+    <string name="sent">已发送</string>
+    <string name="read">已读</string>
+    <string name="delivered">已送达</string>
+    <string name="today">今天</string>
+    <string name="yesterday">昨天</string>
+    <string name="chat_attach_failed">无法添加该文件。</string>
+    <string name="chat_load_older_failed">无法加载更早的消息。</string>
+
+    <!-- Group events -->
+    <string name="group_event_someone">某人</string>
+    <string name="group_event_someone_capitalized">某人</string>
+    <string name="group_event_you">你</string>
+    <string name="group_event_added">%1$s将%2$s添加到群聊</string>
+    <string name="group_event_removed">%1$s将%2$s移出群聊</string>
+    <string name="group_event_named">%1$s将群聊命名为“%2$s”</string>
+    <string name="group_event_removed_name">%1$s移除了群聊名称</string>
+    <string name="group_event_left">%1$s退出了群聊</string>
+    <string name="group_event_changed_photo">%1$s更改了群聊照片</string>
+    <string name="group_event_removed_photo">%1$s移除了群聊照片</string>
+    <string name="group_event_unknown">未知群聊动态</string>
+
+    <!-- New chat -->
+    <string name="new_message_title">新消息</string>
+    <string name="new_chat_recipient_label">收件人：电话号码或邮箱地址</string>
+    <string name="new_chat_check_password">请在“设置”中检查服务器密码。</string>
+    <string name="new_chat_start_failed">无法发起聊天。请重试。</string>
+    <string name="new_chat_connection_failed">无法连接服务器。请检查网络连接后重试。</string>
+
+    <!-- Settings -->
+    <string name="settings_server_section">服务器</string>
+    <string name="settings_server_url">服务器 URL</string>
+    <string name="settings_not_configured">未配置</string>
+    <string name="settings_server_version">服务器版本</string>
+    <string name="settings_macos_version">macOS 版本</string>
+    <string name="settings_unknown">未知</string>
+    <string name="settings_private_api">Private API</string>
+    <string name="settings_enabled">已启用</string>
+    <string name="settings_disabled">已停用</string>
+    <string name="settings_test_connection">测试连接</string>
+    <string name="settings_checking">正在检查…</string>
+    <string name="settings_ping_server">测试与 BlueBubbles 服务器的连接</string>
+    <string name="settings_notifications_section">通知</string>
+    <string name="settings_setup_notifications">重新设置通知</string>
+    <string name="settings_setting_up">正在设置…</string>
+    <string name="settings_reregister_push">重新注册此设备以接收推送通知</string>
+    <string name="settings_diagnostics_section">诊断</string>
+    <string name="settings_sync_now">立即同步</string>
+    <string name="settings_export_logs">导出日志</string>
+    <string name="settings_share_logs_desc">分享最近的诊断日志</string>
+    <string name="settings_appearance_section">外观</string>
+    <string name="settings_about_section">关于</string>
+    <string name="settings_app_version">应用版本</string>
+    <string name="settings_open_repo">打开 Rebubble 仓库</string>
+    <string name="settings_idle">空闲</string>
+    <string name="settings_sync_error_format">同步出错：%1$s</string>
+    <string name="settings_connected_server_format">已连接：服务器 v%1$s</string>
+    <string name="settings_connection_failed">无法连接服务器。</string>
+    <string name="settings_notifications_ready">通知已就绪</string>
+    <string name="settings_notifications_failed">无法设置通知，将使用定期同步。</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_messages">消息</string>
+    <string name="notification_channel_send_failures">发送失败</string>
+    <string name="notification_you">你</string>
+    <string name="notification_unknown_sender">未知联系人</string>
+    <string name="notification_reply">回复</string>
+    <string name="notification_attachment">附件</string>
+    <string name="notification_summary_text">消息</string>
+    <string name="notification_send_failure_text">消息未发送，打开会话重试</string>
+</resources>

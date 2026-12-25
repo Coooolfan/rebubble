@@ -15,6 +15,7 @@ import app.rebubble.data.local.entity.AttachmentEntity
 import app.rebubble.data.local.entity.DownloadState
 import app.rebubble.data.local.entity.MessageEntity
 import app.rebubble.data.local.entity.SendStatus
+import app.rebubble.data.repo.ChatPreviewTokens
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -282,7 +283,7 @@ open class OutboxRepository @Inject constructor(
     internal companion object {
         const val TEMP_PREFIX = "temp-"
         const val TEMP_HEX_LEN = 8
-        const val ATTACHMENT_PREVIEW = "📎 Attachment"
+        const val ATTACHMENT_PREVIEW = ChatPreviewTokens.ATTACHMENT_PREVIEW
         const val TEMP_ATTACHMENT_PREFIX = "temp-att-"
 
         fun tempAttachmentGuid(tempGuid: String): String {

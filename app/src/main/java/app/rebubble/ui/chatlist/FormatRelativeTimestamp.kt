@@ -11,18 +11,20 @@ import java.util.concurrent.TimeUnit
  * Relative timestamp for chat-list rows.
  *
  * Buckets (fixed clock): under 1 minute → `"now"`; under 60 minutes → `"Xm"`; same calendar day →
- * `"HH:mm"`; under 7 days → weekday abbreviation; else → `"MMM d"`.
+ * `"HH:mm"`; under 7 days → weekday abbreviation; else → localized month/day.
  */
 fun formatRelativeTimestamp(
     nowMs: Long,
     thenMs: Long,
     locale: Locale = Locale.getDefault(),
     timeZone: TimeZone = TimeZone.getDefault(),
+    nowLabel: String = "now",
+    minutesFormat: String = "%1\$dm",
 ): String {
     val deltaMs = (nowMs - thenMs).coerceAtLeast(0L)
-    if (deltaMs < TimeUnit.MINUTES.toMillis(1)) return "now"
+    if (deltaMs < TimeUnit.MINUTES.toMillis(1)) return nowLabel
     if (deltaMs < TimeUnit.HOURS.toMillis(1)) {
-        return "${TimeUnit.MILLISECONDS.toMinutes(deltaMs)}m"
+        return String.format(locale, minutesFormat, TimeUnit.MILLISECONDS.toMinutes(deltaMs))
     }
 
     val nowCal = Calendar.getInstance(timeZone, locale).apply { timeInMillis = nowMs }
@@ -40,6 +42,7 @@ fun formatRelativeTimestamp(
             .format(Date(thenMs))
     }
 
-    return SimpleDateFormat("MMM d", locale).apply { this.timeZone = timeZone }
+    val pattern = if (locale.language == "zh") "M月d日" else "MMM d"
+    return SimpleDateFormat(pattern, locale).apply { this.timeZone = timeZone }
         .format(Date(thenMs))
 }

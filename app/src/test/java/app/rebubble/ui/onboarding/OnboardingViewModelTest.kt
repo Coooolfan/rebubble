@@ -1,8 +1,11 @@
 package app.rebubble.ui.onboarding
 
+import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.test.core.app.ApplicationProvider
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import app.rebubble.R
 import app.rebubble.data.remote.api.BlueBubblesApi
 import app.rebubble.data.remote.api.testBlueBubblesApi
 import app.rebubble.data.repo.InMemorySecretStore
@@ -55,6 +58,7 @@ class OnboardingViewModelTest {
     private lateinit var serverConfig: ServerConfigRepository
     private lateinit var watermarkStore: SyncWatermarkStore
     private lateinit var tracker: SyncStatusTracker
+    private val appContext: Context get() = ApplicationProvider.getApplicationContext()
 
     private val reconcileCalls = AtomicInteger(0)
     private val callOrder = mutableListOf<String>()
@@ -108,6 +112,7 @@ class OnboardingViewModelTest {
             callOrder += "fcm"
             fcmResult
         },
+        appContext = ApplicationProvider.getApplicationContext(),
     )
 
     private fun enqueueServerInfoOk() {
@@ -172,7 +177,7 @@ class OnboardingViewModelTest {
         val vm = viewModel()
         vm.connectManual(url = serverUrl(), password = "wrong")
         val err = vm.awaitTerminal() as OnboardingUiState.PasswordError
-        assertEquals(OnboardingCopy.PASSWORD_REJECTED, err.message)
+        assertEquals(appContext.getString(R.string.onboarding_password_rejected), err.message)
         assertEquals(0, reconcileCalls.get())
 
         vm.retryConnect()
@@ -185,7 +190,7 @@ class OnboardingViewModelTest {
         val vm = viewModel()
         vm.connectManual(url = "http://127.0.0.1:1", password = "pw")
         val err = vm.awaitTerminal() as OnboardingUiState.Unreachable
-        assertEquals(OnboardingCopy.UNREACHABLE, err.message)
+        assertEquals(appContext.getString(R.string.onboarding_unreachable), err.message)
         assertEquals(0, reconcileCalls.get())
     }
 
@@ -205,11 +210,11 @@ class OnboardingViewModelTest {
     fun `malformed QR payload sets QrError and does not save`() = runBlocking {
         val vm = viewModel()
         vm.onQrPayload("not-json")
-        assertEquals(OnboardingUiState.QrError(OnboardingCopy.QR_MALFORMED), vm.awaitTerminal())
+        assertEquals(OnboardingUiState.QrError(appContext.getString(R.string.onboarding_qr_malformed)), vm.awaitTerminal())
         assertEquals(null, serverConfig.config.first())
 
         vm.onQrPayload("""["only-one"]""")
-        assertEquals(OnboardingUiState.QrError(OnboardingCopy.QR_MALFORMED), vm.awaitTerminal())
+        assertEquals(OnboardingUiState.QrError(appContext.getString(R.string.onboarding_qr_malformed)), vm.awaitTerminal())
         assertEquals(null, serverConfig.config.first())
         assertEquals(0, reconcileCalls.get())
     }
@@ -266,7 +271,7 @@ class OnboardingViewModelTest {
         vm.connectManual(url = serverUrl(), password = "pw")
         val err = vm.awaitTerminal() as OnboardingUiState.SyncError
 
-        assertEquals(OnboardingCopy.SYNC_FAILED, err.message)
+        assertEquals(appContext.getString(R.string.onboarding_sync_failed), err.message)
         assertFalse(vm.uiState.value is OnboardingUiState.Syncing)
         assertEquals(0, reconcileCalls.get())
         assertFalse(callOrder.contains("fcm"))
@@ -283,7 +288,7 @@ class OnboardingViewModelTest {
         vm.connectManual(url = serverUrl(), password = "pw")
         val err = vm.awaitTerminal() as OnboardingUiState.SyncError
 
-        assertEquals(OnboardingCopy.SYNC_FAILED, err.message)
+        assertEquals(appContext.getString(R.string.onboarding_sync_failed), err.message)
         assertEquals(1, reconcileCalls.get())
         assertFalse(callOrder.contains("fcm"))
         assertFalse(OnboardingEvent.NavigateToChats in vm.events.replayCache)

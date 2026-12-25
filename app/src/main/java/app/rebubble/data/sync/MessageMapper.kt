@@ -5,6 +5,7 @@ import app.rebubble.data.local.entity.DownloadState
 import app.rebubble.data.local.entity.MessageEntity
 import app.rebubble.data.local.entity.SendStatus
 import app.rebubble.data.remote.dto.MessageDto
+import app.rebubble.data.repo.ChatPreviewTokens
 
 /**
  * Pure `MessageDto -> MessageEntity` (and attachment) mapping used by [MessageIngestor].
@@ -20,7 +21,7 @@ object MessageMapper {
 
     private val PART_PREFIX = Regex("^p:\\d+/")
 
-    internal const val ATTACHMENT_PREVIEW = "📎 Attachment"
+    internal const val ATTACHMENT_PREVIEW = ChatPreviewTokens.ATTACHMENT_PREVIEW
 
     /** Freshly-mapped entity carries [SendStatus.SENT]; the ingestor overrides it where needed. */
     fun toEntity(dto: MessageDto, chatGuid: String): MessageEntity = MessageEntity(
@@ -85,7 +86,9 @@ object MessageMapper {
     }
 
     private fun groupEventSummary(m: MessageEntity): String =
-        m.groupTitle?.takeIf { it.isNotBlank() }?.let { "Named the conversation \"$it\"" } ?: "Group event"
+        m.groupTitle?.takeIf { it.isNotBlank() }
+            ?.let(ChatPreviewTokens::namedGroupEventPreview)
+            ?: ChatPreviewTokens.GROUP_EVENT_PREVIEW
 
     /**
      * Strips the reply-part prefix (`p:<n>/`) and/or the "before part" prefix (`bp:`) that

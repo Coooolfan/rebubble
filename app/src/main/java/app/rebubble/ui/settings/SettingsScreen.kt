@@ -56,10 +56,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.rebubble.R
 import app.rebubble.data.repo.AppColorMode
 import app.rebubble.data.sync.SyncStatus
 import app.rebubble.ui.theme.ListSheetTopShape
@@ -89,7 +91,9 @@ fun SettingsRoute(
         viewModel.events.collectLatest { event ->
             when (event) {
                 is SettingsEvent.ShareLogs -> {
-                    context.startActivity(Intent.createChooser(event.intent, "Export logs"))
+                    context.startActivity(
+                        Intent.createChooser(event.intent, context.getString(R.string.settings_export_logs)),
+                    )
                 }
                 is SettingsEvent.OpenUrl -> {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(event.url)))
@@ -133,7 +137,7 @@ fun SettingsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Settings",
+                        text = stringResource(R.string.settings),
                         style = MaterialTheme.typography.titleLarge,
                     )
                 },
@@ -141,7 +145,7 @@ fun SettingsScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.back),
                         )
                     }
                 },
@@ -173,85 +177,85 @@ fun SettingsScreen(
                         .verticalScroll(rememberScrollState())
                         .padding(top = 8.dp, bottom = 24.dp),
                 ) {
-                    SectionHeader("Server")
+                    SectionHeader(stringResource(R.string.settings_server_section))
                     SettingsRow(
-                        headline = "Server URL",
-                        supporting = state.serverUrl ?: "Not configured",
+                        headline = stringResource(R.string.settings_server_url),
+                        supporting = state.serverUrl ?: stringResource(R.string.settings_not_configured),
                         icon = Icons.Outlined.Dns,
                     )
                     SettingsRow(
-                        headline = "Server version",
-                        supporting = state.serverVersion ?: "Unknown",
+                        headline = stringResource(R.string.settings_server_version),
+                        supporting = state.serverVersion ?: stringResource(R.string.settings_unknown),
                         icon = Icons.Outlined.Cloud,
                     )
                     SettingsRow(
-                        headline = "macOS version",
-                        supporting = state.osVersion ?: "Unknown",
+                        headline = stringResource(R.string.settings_macos_version),
+                        supporting = state.osVersion ?: stringResource(R.string.settings_unknown),
                         icon = Icons.Outlined.PhoneAndroid,
                     )
                     SettingsRow(
-                        headline = "Private API",
+                        headline = stringResource(R.string.settings_private_api),
                         supporting = when (state.privateApi) {
-                            true -> "Enabled"
-                            false -> "Disabled"
-                            null -> "Unknown"
+                            true -> stringResource(R.string.settings_enabled)
+                            false -> stringResource(R.string.settings_disabled)
+                            null -> stringResource(R.string.settings_unknown)
                         },
                         icon = Icons.Outlined.VerifiedUser,
                     )
                     SettingsRow(
-                        headline = "Test connection",
+                        headline = stringResource(R.string.settings_test_connection),
                         supporting = if (state.connectionBusy) {
-                            "Checking…"
+                            stringResource(R.string.settings_checking)
                         } else {
-                            "Ping the BlueBubbles server"
+                            stringResource(R.string.settings_ping_server)
                         },
                         icon = Icons.Outlined.Sync,
                         trailingBusy = state.connectionBusy,
                         onClick = if (!state.connectionBusy) onTestConnection else null,
                     )
 
-                    SectionHeader("Notifications")
+                    SectionHeader(stringResource(R.string.settings_notifications_section))
                     SettingsRow(
-                        headline = "Set up notifications again",
+                        headline = stringResource(R.string.settings_setup_notifications),
                         supporting = if (state.notificationsBusy) {
-                            "Setting up…"
+                            stringResource(R.string.settings_setting_up)
                         } else {
-                            "Re-register this device for push"
+                            stringResource(R.string.settings_reregister_push)
                         },
                         icon = Icons.Outlined.Notifications,
                         trailingBusy = state.notificationsBusy,
                         onClick = if (!state.notificationsBusy) onSetupNotifications else null,
                     )
 
-                    SectionHeader("Diagnostics")
+                    SectionHeader(stringResource(R.string.settings_diagnostics_section))
                     SettingsRow(
-                        headline = "Sync now",
+                        headline = stringResource(R.string.settings_sync_now),
                         supporting = syncStatusLabel(state.syncStatus),
                         icon = Icons.Outlined.BugReport,
                         onClick = onSyncNow,
                     )
                     SettingsRow(
-                        headline = "Export logs",
-                        supporting = "Share the recent diagnostic buffer",
+                        headline = stringResource(R.string.settings_export_logs),
+                        supporting = stringResource(R.string.settings_share_logs_desc),
                         icon = Icons.Outlined.Share,
                         onClick = onExportLogs,
                     )
 
-                    SectionHeader("Appearance")
+                    SectionHeader(stringResource(R.string.settings_appearance_section))
                     AppColorModeRow(
                         selected = state.appColorMode,
                         onSelected = onAppColorModeSelected,
                     )
 
-                    SectionHeader("About")
+                    SectionHeader(stringResource(R.string.settings_about_section))
                     SettingsRow(
-                        headline = "App version",
+                        headline = stringResource(R.string.settings_app_version),
                         supporting = state.appVersion,
                         icon = Icons.Outlined.Info,
                     )
                     SettingsRow(
                         headline = "GitHub",
-                        supporting = "Open the Rebubble repository",
+                        supporting = stringResource(R.string.settings_open_repo),
                         icon = Icons.Outlined.Code,
                         onClick = onOpenGitHub,
                     )
@@ -334,6 +338,13 @@ private fun AppColorModeRow(
 }
 
 @Composable
+private fun syncStatusLabel(status: SyncStatus): String = when (status) {
+    SyncStatus.Idle -> stringResource(R.string.settings_idle)
+    SyncStatus.Syncing -> stringResource(R.string.syncing)
+    is SyncStatus.Error -> stringResource(R.string.settings_sync_error_format, status.message)
+}
+
+@Composable
 private fun SettingsLeadingIcon(
     icon: ImageVector,
     modifier: Modifier = Modifier,
@@ -352,12 +363,6 @@ private fun SettingsLeadingIcon(
             tint = MaterialTheme.colorScheme.onSecondaryContainer,
         )
     }
-}
-
-private fun syncStatusLabel(status: SyncStatus): String = when (status) {
-    SyncStatus.Idle -> "Idle"
-    SyncStatus.Syncing -> "Syncing…"
-    is SyncStatus.Error -> "Error — ${status.message}"
 }
 
 @Preview(showBackground = true, name = "Settings · light")
@@ -439,7 +444,7 @@ private fun SettingsScreenErrorPreview() {
                 serverUrl = "https://bb.example.com",
                 privateApi = false,
                 syncStatus = SyncStatus.Error("timeout", at = 0L),
-                snackbarMessage = SettingsCopy.CONNECTION_FAILED,
+                snackbarMessage = stringResource(R.string.settings_connection_failed),
                 appVersion = "0.1.0",
             ),
             onBack = {},

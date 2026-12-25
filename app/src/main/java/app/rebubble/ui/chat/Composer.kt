@@ -41,9 +41,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import app.rebubble.R
 import app.rebubble.ui.theme.RebubbleMotion
 import app.rebubble.ui.theme.RebubbleTheme
 
@@ -73,7 +75,7 @@ fun Composer(
         }
     }
 
-    val placeholder = if (isSms) "Text message" else "Message"
+    val placeholder = stringResource(if (isSms) R.string.text_message else R.string.message)
     val canSend = text.isNotBlank()
 
     fun send() {
@@ -107,7 +109,7 @@ fun Composer(
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = Icons.Outlined.Add,
-                    contentDescription = "Attach photo",
+                    contentDescription = stringResource(R.string.attach_photo),
                     modifier = Modifier.size(24.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -196,7 +198,7 @@ private fun SendButtonSlot(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.Send,
-                    contentDescription = "Send",
+                    contentDescription = stringResource(R.string.send),
                     modifier = Modifier.size(20.dp),
                 )
             }

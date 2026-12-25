@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -41,6 +42,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import app.rebubble.R
 import app.rebubble.data.local.entity.AttachmentEntity
 import app.rebubble.data.local.entity.MessageEntity
 import app.rebubble.data.local.entity.SendStatus
@@ -57,6 +59,7 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
 
 /**
@@ -70,7 +73,6 @@ internal const val SendingBubbleAlpha = 0.65f
 private val BubbleOuterRadius = 20.dp
 /** Card `--radius-tight`. */
 private val BubbleInnerRadius = 5.dp
-private val TimeFormatter = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
 
 @Composable
 fun MessageBubble(
@@ -112,6 +114,12 @@ fun MessageBubble(
         else -> MaterialTheme.colorScheme.onSurface
     }
 
+    val notSentLabel = stringResource(R.string.not_sent)
+    val sendingLabel = stringResource(R.string.sending)
+    val sentLabel = stringResource(R.string.sent)
+    val readLabel = stringResource(R.string.read)
+    val deliveredLabel = stringResource(R.string.delivered)
+    val messageOptionsLabel = stringResource(R.string.message_options)
     // Computed here rather than inside the semantics lambda so the lambda captures a plain String.
     val spokenState = bubbleStateDescription(
         fromMe = fromMe,
@@ -120,6 +128,11 @@ fun MessageBubble(
         dateDelivered = item.message.dateDelivered,
         dateRead = item.message.dateRead,
         revealedTime = if (selected) formatBubbleTime(item.message.dateCreated) else null,
+        notSentLabel = notSentLabel,
+        sendingLabel = sendingLabel,
+        sentLabel = sentLabel,
+        readLabel = readLabel,
+        deliveredLabel = deliveredLabel,
     )
 
     val reduceMotion = !ValueAnimator.areAnimatorsEnabled()
@@ -182,9 +195,9 @@ fun MessageBubble(
                     // which is worse than advertising none. The action sheet (M2) passes a real
                     // lambda here and the label appears with it.
                     onLongClick = onLongPress,
-                    onLongClickLabel = onLongPress?.let { "Message options" },
+                    onLongClickLabel = onLongPress?.let { messageOptionsLabel },
                     role = Role.Button,
-                    onClickLabel = if (selected) "Hide timestamp" else "Show timestamp",
+                    onClickLabel = stringResource(if (selected) R.string.hide_timestamp else R.string.show_timestamp),
                 )
                 // `combinedClickable` already merges descendants, so this is explicit rather than
                 // additive — but the state description is the point: SendStatus.SENDING used to be
@@ -229,7 +242,7 @@ fun MessageBubble(
         if (item.isFailed) {
             TextButton(onClick = onRetry) {
                 Text(
-                    text = "Not sent — tap to retry",
+                    text = stringResource(R.string.not_sent_retry),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
@@ -239,6 +252,8 @@ fun MessageBubble(
             show = showDeliveryReceipt && fromMe && !item.isFailed && !item.isSending,
             dateDelivered = item.message.dateDelivered,
             dateRead = item.message.dateRead,
+            readLabel = readLabel,
+            deliveredLabel = deliveredLabel,
         )
         if (receiptLabel != null) {
             Text(
@@ -284,16 +299,23 @@ internal fun bubbleStateDescription(
     dateDelivered: Long?,
     dateRead: Long?,
     revealedTime: String?,
+    notSentLabel: String = "Not sent",
+    sendingLabel: String = "Sending",
+    sentLabel: String = "Sent",
+    readLabel: String = "Read",
+    deliveredLabel: String = "Delivered",
 ): String? {
     val status = when {
         !fromMe -> null
-        isFailed -> "Not sent"
-        isSending -> "Sending"
+        isFailed -> notSentLabel
+        isSending -> sendingLabel
         else -> deliveryReceiptLabel(
             show = true,
             dateDelivered = dateDelivered,
             dateRead = dateRead,
-        ) ?: "Sent"
+            readLabel = readLabel,
+            deliveredLabel = deliveredLabel,
+        ) ?: sentLabel
     }
     val parts = listOfNotNull(status, revealedTime)
     return parts.takeIf { it.isNotEmpty() }?.joinToString(", ")
@@ -304,11 +326,13 @@ internal fun deliveryReceiptLabel(
     show: Boolean,
     dateDelivered: Long?,
     dateRead: Long?,
+    readLabel: String = "Read",
+    deliveredLabel: String = "Delivered",
 ): String? {
     if (!show) return null
     return when {
-        dateRead != null -> "Read"
-        dateDelivered != null -> "Delivered"
+        dateRead != null -> readLabel
+        dateDelivered != null -> deliveredLabel
         else -> null
     }
 }
@@ -349,8 +373,13 @@ internal fun bubbleShapeFor(
     }
 }
 
-internal fun formatBubbleTime(dateCreatedMs: Long, zone: ZoneId = ZoneId.systemDefault()): String =
-    TimeFormatter.format(Instant.ofEpochMilli(dateCreatedMs).atZone(zone))
+internal fun formatBubbleTime(
+    dateCreatedMs: Long,
+    zone: ZoneId = ZoneId.systemDefault(),
+    locale: Locale = Locale.getDefault(),
+): String = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+    .withLocale(locale)
+    .format(Instant.ofEpochMilli(dateCreatedMs).atZone(zone))
 
 @Preview(showBackground = true, name = "Own run")
 @Composable

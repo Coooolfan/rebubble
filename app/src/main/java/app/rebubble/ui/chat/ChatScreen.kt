@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -56,6 +57,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.rebubble.R
 import app.rebubble.data.local.entity.MessageEntity
 import app.rebubble.data.local.entity.SendStatus
 import app.rebubble.ui.chatlist.rememberAppImageLoader
@@ -304,7 +306,7 @@ private fun ChatAppBar(
     modifier: Modifier = Modifier,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
-    val serviceLabel = if (isSms) "Text message" else "iMessage"
+    val serviceLabel = if (isSms) stringResource(R.string.text_message) else "iMessage"
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -314,7 +316,7 @@ private fun ChatAppBar(
         IconButton(onClick = onBack) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.back),
             )
         }
         Column(
@@ -331,7 +333,7 @@ private fun ChatAppBar(
                 // Nothing else on this screen says "group": the title is just a list of names and
                 // the app bar is not a merged, labelled row, so the glyph has to say it. 1:1 chats
                 // stay unlabelled — the adjacent title already names the person.
-                contentDescription = if (isGroup) "Group conversation" else null,
+                contentDescription = if (isGroup) stringResource(R.string.group_conversation) else null,
             )
             Text(
                 text = title,
@@ -351,7 +353,7 @@ private fun ChatAppBar(
             IconButton(onClick = { menuExpanded = true }) {
                 Icon(
                     imageVector = Icons.Outlined.MoreVert,
-                    contentDescription = "More options",
+                    contentDescription = stringResource(R.string.more_options),
                 )
             }
             DropdownMenu(
@@ -359,7 +361,7 @@ private fun ChatAppBar(
                 onDismissRequest = { menuExpanded = false },
             ) {
                 DropdownMenuItem(
-                    text = { Text("Settings") },
+                    text = { Text(stringResource(R.string.settings)) },
                     onClick = {
                         menuExpanded = false
                         onSettingsClick()

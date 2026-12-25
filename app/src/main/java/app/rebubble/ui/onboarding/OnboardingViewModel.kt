@@ -1,7 +1,9 @@
 package app.rebubble.ui.onboarding
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.rebubble.R
 import app.rebubble.data.remote.api.AuthError
 import app.rebubble.data.remote.api.BlueBubblesApi
 import app.rebubble.data.remote.api.apiCall
@@ -13,6 +15,7 @@ import app.rebubble.data.sync.SyncStatusTracker
 import app.rebubble.data.sync.SyncWatermarkStore
 import app.rebubble.notifications.FcmSetupResult
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,6 +49,7 @@ class OnboardingViewModel @Inject constructor(
     private val syncStatusTracker: SyncStatusTracker,
     private val reconcile: OnboardingReconcileAction,
     private val setupFcm: OnboardingFcmSetupAction,
+    @param:ApplicationContext private val appContext: Context,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<OnboardingUiState>(OnboardingUiState.Welcome)
@@ -115,7 +119,7 @@ class OnboardingViewModel @Inject constructor(
     fun onQrPayload(raw: String) {
         viewModelScope.launch {
             val parsed = parseQrPayload(raw) ?: run {
-                _uiState.value = OnboardingUiState.QrError(OnboardingCopy.QR_MALFORMED)
+                _uiState.value = OnboardingUiState.QrError(appContext.getString(R.string.onboarding_qr_malformed))
                 return@launch
             }
             validateAndContinue(url = parsed.second, password = parsed.first)
@@ -134,16 +138,32 @@ class OnboardingViewModel @Inject constructor(
             serverConfigRepository.save(url, password)
             serverConfigRepository.refreshServerInfo()
         } catch (_: AuthError) {
-            _uiState.value = OnboardingUiState.PasswordError(url = url, password = password)
+            _uiState.value = OnboardingUiState.PasswordError(
+                url = url,
+                password = password,
+                message = appContext.getString(R.string.onboarding_password_rejected),
+            )
             return
         } catch (_: IOException) {
-            _uiState.value = OnboardingUiState.Unreachable(url = url, password = password)
+            _uiState.value = OnboardingUiState.Unreachable(
+                url = url,
+                password = password,
+                message = appContext.getString(R.string.onboarding_unreachable),
+            )
             return
         } catch (_: InvalidServerConfigException) {
-            _uiState.value = OnboardingUiState.Unreachable(url = url, password = password)
+            _uiState.value = OnboardingUiState.Unreachable(
+                url = url,
+                password = password,
+                message = appContext.getString(R.string.onboarding_unreachable),
+            )
             return
         } catch (_: Exception) {
-            _uiState.value = OnboardingUiState.Unreachable(url = url, password = password)
+            _uiState.value = OnboardingUiState.Unreachable(
+                url = url,
+                password = password,
+                message = appContext.getString(R.string.onboarding_unreachable),
+            )
             return
         }
 
@@ -172,7 +192,7 @@ class OnboardingViewModel @Inject constructor(
             watermarkStore.initializeIfAbsent(maxRowId)
             val outcome = syncStatusTracker.track { reconcile() }
             if (outcome.error != null) {
-                _uiState.value = OnboardingUiState.SyncError(OnboardingCopy.SYNC_FAILED)
+                _uiState.value = OnboardingUiState.SyncError(appContext.getString(R.string.onboarding_sync_failed))
                 false
             } else {
                 true
@@ -180,7 +200,7 @@ class OnboardingViewModel @Inject constructor(
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (_: Exception) {
-            _uiState.value = OnboardingUiState.SyncError(OnboardingCopy.SYNC_FAILED)
+            _uiState.value = OnboardingUiState.SyncError(appContext.getString(R.string.onboarding_sync_failed))
             false
         }
     }

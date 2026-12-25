@@ -66,4 +66,14 @@ class FormatRelativeTimestampTest {
         val then = ms(2026, 7, 3, 10, 0, 0)
         assertEquals("Jul 3", formatRelativeTimestamp(now, then, locale, zone))
     }
+
+    @Test
+    fun `older than seven days uses Chinese month day in Chinese locale`() {
+        val now = ms(2026, 7, 17, 14, 30, 0)
+        val then = ms(2026, 7, 3, 10, 0, 0)
+        assertEquals(
+            "7月3日",
+            formatRelativeTimestamp(now, then, Locale.SIMPLIFIED_CHINESE, zone),
+        )
+    }
 }

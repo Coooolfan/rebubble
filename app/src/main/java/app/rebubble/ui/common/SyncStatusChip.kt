@@ -21,7 +21,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.rebubble.R
 import app.rebubble.data.sync.SyncStatus
 
 private val ChipShape = RoundedCornerShape(50)
@@ -55,7 +57,7 @@ fun SyncStatusChip(
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = "Syncing…",
+                        text = stringResource(R.string.syncing),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -77,7 +79,7 @@ fun SyncStatusChip(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "Sync issue — retrying",
+                            text = stringResource(R.string.sync_issue_retrying),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.padding(vertical = 6.dp),
@@ -98,7 +100,7 @@ fun SyncStatusChip(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Close,
-                                contentDescription = "Dismiss",
+                                contentDescription = stringResource(R.string.dismiss),
                                 modifier = Modifier.size(16.dp),
                                 tint = MaterialTheme.colorScheme.onErrorContainer,
                             )

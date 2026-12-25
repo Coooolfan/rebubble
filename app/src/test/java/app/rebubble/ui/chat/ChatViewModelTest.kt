@@ -150,6 +150,7 @@ class ChatViewModelTest {
         attachmentDao = db.attachmentDao(),
         contactDao = db.contactDao(),
         activeChatTracker = activeChatTracker,
+        appContext = context,
     )
 
     private suspend fun awaitState(

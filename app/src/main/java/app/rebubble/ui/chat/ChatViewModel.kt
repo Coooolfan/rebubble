@@ -1,9 +1,11 @@
 package app.rebubble.ui.chat
 
+import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.rebubble.R
 import app.rebubble.data.local.dao.AttachmentDao
 import app.rebubble.data.local.dao.ContactDao
 import app.rebubble.data.local.entity.AttachmentEntity
@@ -14,6 +16,7 @@ import app.rebubble.data.repo.ChatRepository
 import app.rebubble.data.repo.MessageRepository
 import app.rebubble.notifications.ActiveChatTracker
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -36,6 +39,7 @@ class ChatViewModel @Inject constructor(
     private val attachmentDao: AttachmentDao,
     private val contactDao: ContactDao,
     private val activeChatTracker: ActiveChatTracker,
+    @param:ApplicationContext private val appContext: Context,
 ) : ViewModel() {
 
     val chatGuid: String = checkNotNull(savedStateHandle.get<String>("guid")) {
@@ -72,7 +76,14 @@ class ChatViewModel @Inject constructor(
             isSms = chatGuid.startsWith(SMS_GUID_PREFIX),
             avatarPath = chat?.avatarPath,
             isGroup = chat?.isGroup == true,
-            items = buildChatItems(messages, byMessage, contacts),
+            items = buildChatItems(
+                messagesNewestFirst = messages,
+                attachmentsByMessage = byMessage,
+                contactsByAddress = contacts,
+                todayLabel = appContext.getString(R.string.today),
+                yesterdayLabel = appContext.getString(R.string.yesterday),
+                groupEventCopy = localizedGroupEventCopy(appContext),
+            ),
             endReached = reached,
             loading = false,
         )
@@ -141,7 +152,7 @@ class ChatViewModel @Inject constructor(
                 throw e
             } catch (_: Exception) {
                 pendingScrollToBottom.value = false
-                transientError.value = "Couldn't attach that file."
+                transientError.value = appContext.getString(R.string.chat_attach_failed)
             }
         }
     }
@@ -187,7 +198,7 @@ class ChatViewModel @Inject constructor(
                 throw e
             } catch (_: Exception) {
                 // Leave endReached=false so scroll-up can retry after reconnect.
-                transientError.value = "Couldn't load older messages."
+                transientError.value = appContext.getString(R.string.chat_load_older_failed)
             } finally {
                 loadOlderMutex.unlock()
             }
@@ -205,9 +216,17 @@ internal fun buildChatItems(
     attachmentsByMessage: Map<String, List<AttachmentEntity>>,
     contactsByAddress: Map<String, String>,
     nowMs: Long = System.currentTimeMillis(),
+    todayLabel: String = "Today",
+    yesterdayLabel: String = "Yesterday",
+    groupEventCopy: GroupEventCopy = GroupEventCopy(),
 ): List<ChatUiItem> {
     val runFlags = computeBubbleRunFlags(messagesNewestFirst)
-    val withDays = insertDaySeparators(messagesNewestFirst, nowMs = nowMs)
+    val withDays = insertDaySeparators(
+        messages = messagesNewestFirst,
+        nowMs = nowMs,
+        todayLabel = todayLabel,
+        yesterdayLabel = yesterdayLabel,
+    )
     return withDays.map { item ->
         when (item) {
             is ChatTimelineItem.DaySeparator -> ChatUiItem.DaySeparator(
@@ -221,10 +240,11 @@ internal fun buildChatItems(
                         isFromMe = entity.isFromMe,
                         senderAddress = entity.senderAddress,
                         contactsByAddress = contactsByAddress,
+                        copy = groupEventCopy,
                     )
                     ChatUiItem.GroupEvent(
                         guid = entity.guid,
-                        label = formatGroupEventText(entity, sender),
+                        label = formatGroupEventText(entity, sender, copy = groupEventCopy),
                         dateCreated = entity.dateCreated,
                     )
                 } else {

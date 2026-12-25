@@ -1,5 +1,6 @@
 package app.rebubble.ui.newchat
 
+import androidx.test.core.app.ApplicationProvider
 import app.rebubble.data.local.InMemoryDatabaseFactory
 import app.rebubble.data.local.RebubbleDatabase
 import app.rebubble.data.remote.api.BlueBubblesApi
@@ -73,7 +74,10 @@ class NewChatViewModelTest {
                 activeChatTracker = ActiveChatTracker(),
             ),
         )
-        viewModel = NewChatViewModel(chatRepository)
+        viewModel = NewChatViewModel(
+            chatRepository = chatRepository,
+            appContext = ApplicationProvider.getApplicationContext(),
+        )
     }
 
     @After

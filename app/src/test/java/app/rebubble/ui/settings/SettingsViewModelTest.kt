@@ -1,5 +1,6 @@
 package app.rebubble.ui.settings
 
+import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
@@ -7,6 +8,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.work.NetworkType
 import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
+import app.rebubble.R
 import app.rebubble.data.logging.RingBufferLogger
 import app.rebubble.data.remote.api.BlueBubblesApi
 import app.rebubble.data.remote.api.testBlueBubblesApi
@@ -56,6 +58,7 @@ class SettingsViewModelTest {
     private lateinit var tracker: SyncStatusTracker
     private lateinit var logger: RingBufferLogger
     private var fcmResult: FcmSetupResult = FcmSetupResult.Success("token")
+    private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     @Before
     fun setUp() {
@@ -97,7 +100,7 @@ class SettingsViewModelTest {
         themeSettingsRepository = themeSettings,
         syncStatusTracker = tracker,
         logger = logger,
-        appContext = ApplicationProvider.getApplicationContext(),
+        appContext = context,
         setupFcm = SettingsFcmSetupAction { fcmResult },
         appVersionProvider = SettingsAppVersionProvider { "0.1.0" },
     )
@@ -134,7 +137,7 @@ class SettingsViewModelTest {
         val vm = viewModel()
         vm.testConnection()
         val msg = awaitSnackbar(vm) { it.contains("Couldn't") }
-        assertEquals(SettingsCopy.CONNECTION_FAILED, msg)
+        assertEquals(context.getString(R.string.settings_connection_failed), msg)
     }
 
     @Test
@@ -165,7 +168,8 @@ class SettingsViewModelTest {
         fcmResult = FcmSetupResult.Success("tok")
         val vm = viewModel()
         vm.setupNotificationsAgain()
-        assertEquals(SettingsCopy.NOTIFICATIONS_READY, awaitSnackbar(vm) { it == SettingsCopy.NOTIFICATIONS_READY })
+        val expected = context.getString(R.string.settings_notifications_ready)
+        assertEquals(expected, awaitSnackbar(vm) { it == expected })
     }
 
     @Test
@@ -174,8 +178,8 @@ class SettingsViewModelTest {
         val vm = viewModel()
         vm.setupNotificationsAgain()
         assertEquals(
-            SettingsCopy.NOTIFICATIONS_FAILED,
-            awaitSnackbar(vm) { it == SettingsCopy.NOTIFICATIONS_FAILED },
+            context.getString(R.string.settings_notifications_failed),
+            awaitSnackbar(vm) { it == context.getString(R.string.settings_notifications_failed) },
         )
     }
 

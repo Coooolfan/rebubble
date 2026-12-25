@@ -22,9 +22,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import app.rebubble.R
 import app.rebubble.data.local.entity.AttachmentEntity
 import app.rebubble.data.local.entity.DownloadState
 import app.rebubble.ui.theme.RebubbleTheme
@@ -88,7 +90,7 @@ fun AttachmentContent(
                     PlaceholderBox(onClick = onDownloadClick) {
                         Icon(
                             imageVector = Icons.Filled.Refresh,
-                            contentDescription = "Retry download",
+                            contentDescription = stringResource(R.string.retry_download),
                             tint = contentColor,
                         )
                     }
@@ -104,7 +106,7 @@ fun AttachmentContent(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Download,
-                                contentDescription = "Download",
+                                contentDescription = stringResource(R.string.download),
                                 tint = Color.White,
                             )
                         }

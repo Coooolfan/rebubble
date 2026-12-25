@@ -13,26 +13,26 @@ sealed interface OnboardingUiState {
         val errorMessage: String? = null,
     ) : OnboardingUiState
 
-    data class QrError(val message: String = OnboardingCopy.QR_MALFORMED) : OnboardingUiState
+    data class QrError(val message: String) : OnboardingUiState
 
     data object Validating : OnboardingUiState
 
     data class PasswordError(
         val url: String,
         val password: String,
-        val message: String = OnboardingCopy.PASSWORD_REJECTED,
+        val message: String,
     ) : OnboardingUiState
 
     data class Unreachable(
         val url: String,
         val password: String,
-        val message: String = OnboardingCopy.UNREACHABLE,
+        val message: String,
     ) : OnboardingUiState
 
     data object Syncing : OnboardingUiState
 
     data class SyncError(
-        val message: String = OnboardingCopy.SYNC_FAILED,
+        val message: String,
     ) : OnboardingUiState
 
     data class Done(

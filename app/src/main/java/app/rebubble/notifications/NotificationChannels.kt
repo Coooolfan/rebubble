@@ -4,6 +4,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
+import app.rebubble.R
 
 /**
  * App notification channels. Created once on process start ([app.rebubble.RebubbleApplication]).
@@ -24,14 +25,14 @@ object NotificationChannels {
         manager.createNotificationChannel(
             NotificationChannel(
                 MESSAGES,
-                "Messages",
+                context.getString(R.string.notification_channel_messages),
                 NotificationManager.IMPORTANCE_HIGH,
             ),
         )
         manager.createNotificationChannel(
             NotificationChannel(
                 ERRORS,
-                "Send failures",
+                context.getString(R.string.notification_channel_send_failures),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ),
         )

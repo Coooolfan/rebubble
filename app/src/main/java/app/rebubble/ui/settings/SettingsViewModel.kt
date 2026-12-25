@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
+import app.rebubble.R
 import app.rebubble.data.logging.RingBufferLogger
 import app.rebubble.data.logging.shareLogsIntent
 import app.rebubble.data.logging.writeLogSnapshot
@@ -40,12 +41,7 @@ fun interface SettingsAppVersionProvider {
     operator fun invoke(): String
 }
 
-object SettingsCopy {
-    const val CONNECTION_FAILED = "Couldn't connect to the server."
-    const val NOTIFICATIONS_READY = "Notifications ready"
-    const val NOTIFICATIONS_FAILED = "Couldn't set up notifications — using periodic sync."
-    const val GITHUB_URL = "https://github.com/jmeguilos/rebubble"
-}
+private const val GITHUB_URL = "https://github.com/jmeguilos/rebubble"
 
 data class SettingsUiState(
     val serverUrl: String? = null,
@@ -136,7 +132,7 @@ class SettingsViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         connectionBusy = false,
-                        snackbarMessage = "Connected — server v$version",
+                        snackbarMessage = appContext.getString(R.string.settings_connected_server_format, version),
                     )
                 }
             } catch (e: CancellationException) {
@@ -145,7 +141,7 @@ class SettingsViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         connectionBusy = false,
-                        snackbarMessage = SettingsCopy.CONNECTION_FAILED,
+                        snackbarMessage = appContext.getString(R.string.settings_connection_failed),
                     )
                 }
             }
@@ -164,8 +160,8 @@ class SettingsViewModel @Inject constructor(
                 FcmSetupResult.Failure(FcmSetupResult.Failure.Step.FETCH_CLIENT, e)
             }
             val message = when (result) {
-                is FcmSetupResult.Success -> SettingsCopy.NOTIFICATIONS_READY
-                is FcmSetupResult.Failure -> SettingsCopy.NOTIFICATIONS_FAILED
+                is FcmSetupResult.Success -> appContext.getString(R.string.settings_notifications_ready)
+                is FcmSetupResult.Failure -> appContext.getString(R.string.settings_notifications_failed)
             }
             _uiState.update {
                 it.copy(notificationsBusy = false, snackbarMessage = message)
@@ -192,7 +188,7 @@ class SettingsViewModel @Inject constructor(
 
     fun openGitHub() {
         viewModelScope.launch {
-            _events.emit(SettingsEvent.OpenUrl(SettingsCopy.GITHUB_URL))
+            _events.emit(SettingsEvent.OpenUrl(GITHUB_URL))
         }
     }
 

@@ -37,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.rebubble.R
 import app.rebubble.ui.theme.ListSheetTopShape
 import app.rebubble.ui.theme.RebubbleTheme
 import kotlinx.coroutines.flow.collectLatest
@@ -106,10 +108,18 @@ fun NewChatScreen(
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
-                title = { Text(text = "New message", style = MaterialTheme.typography.titleLarge) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.new_message_title),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back),
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -143,7 +153,7 @@ fun NewChatScreen(
                         value = recipient,
                         onValueChange = { recipient = it },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("To: phone number or email") },
+                        label = { Text(stringResource(R.string.new_chat_recipient_label)) },
                         singleLine = true,
                         enabled = !state.isSending,
                         keyboardOptions = KeyboardOptions(
@@ -172,7 +182,7 @@ fun NewChatScreen(
                         value = message,
                         onValueChange = { message = it },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Message") },
+                        label = { Text(stringResource(R.string.message)) },
                         minLines = 3,
                         maxLines = 6,
                         enabled = !state.isSending,
@@ -200,7 +210,7 @@ fun NewChatScreen(
                                 color = MaterialTheme.colorScheme.onPrimary,
                             )
                         } else {
-                            Text("Send")
+                            Text(stringResource(R.string.send))
                         }
                     }
                 }

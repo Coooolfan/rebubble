@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
@@ -60,6 +61,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.rebubble.R
 import app.rebubble.ui.theme.ListSheetTopShape
 import app.rebubble.ui.theme.RebubbleTheme
 import com.journeyapps.barcodescanner.ScanContract
@@ -83,6 +85,8 @@ fun OnboardingRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val notificationsLimitedText = stringResource(R.string.onboarding_notifications_limited)
+    val scanQrText = stringResource(R.string.onboarding_scan_qr)
 
     val qrLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
         val contents = result.contents
@@ -111,7 +115,7 @@ fun OnboardingRoute(
     LaunchedEffect(state) {
         val done = state as? OnboardingUiState.Done ?: return@LaunchedEffect
         if (done.notificationsLimited) {
-            snackbarHostState.showSnackbar(OnboardingCopy.NOTIFICATIONS_LIMITED)
+            snackbarHostState.showSnackbar(notificationsLimitedText)
         }
     }
 
@@ -124,7 +128,7 @@ fun OnboardingRoute(
     ) {
         OnboardingScreen(
             state = state,
-            onScanQr = { qrLauncher.launch(rebubbleQrScanOptions()) },
+            onScanQr = { qrLauncher.launch(rebubbleQrScanOptions(scanQrText)) },
             onEnterManual = viewModel::showManualEntry,
             onUrlChange = viewModel::updateManualUrl,
             onPasswordChange = viewModel::updateManualPassword,
@@ -212,8 +216,8 @@ fun OnboardingScreen(
                 )
 
                 OnboardingUiState.Validating -> StatusPane(
-                    title = OnboardingCopy.SCREEN_TITLE,
-                    body = "Checking your server…",
+                    title = stringResource(R.string.onboarding_title),
+                    body = stringResource(R.string.onboarding_checking_server),
                     showProgress = true,
                 )
 
@@ -230,7 +234,7 @@ fun OnboardingScreen(
                 )
 
                 OnboardingUiState.Syncing -> StatusPane(
-                    title = OnboardingCopy.SYNCING,
+                    title = stringResource(R.string.onboarding_syncing),
                     body = null,
                     showProgress = true,
                 )
@@ -242,9 +246,9 @@ fun OnboardingScreen(
                 )
 
                 is OnboardingUiState.Done -> StatusPane(
-                    title = "You're connected",
+                    title = stringResource(R.string.onboarding_connected),
                     body = if (current.notificationsLimited) {
-                        OnboardingCopy.NOTIFICATIONS_LIMITED
+                        stringResource(R.string.onboarding_notifications_limited)
                     } else {
                         null
                     },
@@ -280,14 +284,14 @@ private fun WelcomePane(
             BrandMark()
             VerticalSpace(ScreenRhythm)
             Text(
-                text = OnboardingCopy.BRAND,
+                text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
             )
             VerticalSpace(12.dp)
             Text(
-                text = OnboardingCopy.SCREEN_SUBTITLE,
+                text = stringResource(R.string.onboarding_subtitle),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -314,7 +318,7 @@ private fun WelcomePane(
                     onClick = onDismissQrError,
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 ) {
-                    Text(OnboardingCopy.BACK)
+                    Text(stringResource(R.string.back))
                 }
                 VerticalSpace(8.dp)
             }
@@ -324,7 +328,7 @@ private fun WelcomePane(
                     .fillMaxWidth()
                     .heightIn(min = CtaHeight),
             ) {
-                Text(OnboardingCopy.SCAN_QR)
+                Text(stringResource(R.string.onboarding_scan_qr))
             }
             VerticalSpace(CtaGap)
             FilledTonalButton(
@@ -333,7 +337,7 @@ private fun WelcomePane(
                     .fillMaxWidth()
                     .heightIn(min = CtaHeight),
             ) {
-                Text(OnboardingCopy.ENTER_MANUAL)
+                Text(stringResource(R.string.onboarding_enter_manual))
             }
         }
     }
@@ -362,14 +366,14 @@ private fun ManualPane(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = OnboardingCopy.ENTER_MANUAL,
+                text = stringResource(R.string.onboarding_enter_manual),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
             )
             VerticalSpace(8.dp)
             Text(
-                text = OnboardingCopy.SCREEN_SUBTITLE,
+                text = stringResource(R.string.onboarding_subtitle),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -400,7 +404,7 @@ private fun ManualPane(
                         onUrlChange(it)
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text(OnboardingCopy.URL_LABEL) },
+                    label = { Text(stringResource(R.string.onboarding_server_address)) },
                     singleLine = true,
                     enabled = !state.isSubmitting,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
@@ -413,7 +417,7 @@ private fun ManualPane(
                         onPasswordChange(it)
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text(OnboardingCopy.PASSWORD_LABEL) },
+                    label = { Text(stringResource(R.string.onboarding_password)) },
                     singleLine = true,
                     enabled = !state.isSubmitting,
                     visualTransformation = PasswordVisualTransformation(),
@@ -435,13 +439,13 @@ private fun ManualPane(
                         .fillMaxWidth()
                         .heightIn(min = CtaHeight),
                 ) {
-                    Text(OnboardingCopy.CONNECT)
+                    Text(stringResource(R.string.onboarding_connect))
                 }
                 TextButton(
                     onClick = onBack,
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 ) {
-                    Text(OnboardingCopy.BACK)
+                    Text(stringResource(R.string.back))
                 }
             }
         }
@@ -519,7 +523,7 @@ private fun ErrorPane(
                     .fillMaxWidth()
                     .heightIn(min = CtaHeight),
             ) {
-                Text(OnboardingCopy.RETRY)
+                Text(stringResource(R.string.onboarding_retry))
             }
             VerticalSpace(CtaGap)
             FilledTonalButton(
@@ -528,7 +532,7 @@ private fun ErrorPane(
                     .fillMaxWidth()
                     .heightIn(min = CtaHeight),
             ) {
-                Text(OnboardingCopy.BACK)
+                Text(stringResource(R.string.back))
             }
         }
     }
@@ -718,7 +722,11 @@ private fun DoneDarkPreview() {
 private fun PasswordErrorPreview() {
     RebubbleTheme(dynamicColor = false) {
         OnboardingScreen(
-            state = OnboardingUiState.PasswordError(url = "https://h", password = "x"),
+            state = OnboardingUiState.PasswordError(
+                url = "https://h",
+                password = "x",
+                message = stringResource(R.string.onboarding_password_rejected),
+            ),
             onScanQr = {},
             onEnterManual = {},
             onUrlChange = {},
@@ -736,7 +744,7 @@ private fun PasswordErrorPreview() {
 private fun QrErrorPreview() {
     RebubbleTheme(dynamicColor = false) {
         OnboardingScreen(
-            state = OnboardingUiState.QrError(),
+            state = OnboardingUiState.QrError(stringResource(R.string.onboarding_qr_malformed)),
             onScanQr = {},
             onEnterManual = {},
             onUrlChange = {},
@@ -772,7 +780,11 @@ private fun ValidatingPreview() {
 private fun UnreachablePreview() {
     RebubbleTheme(dynamicColor = false) {
         OnboardingScreen(
-            state = OnboardingUiState.Unreachable(url = "https://h", password = "x"),
+            state = OnboardingUiState.Unreachable(
+                url = "https://h",
+                password = "x",
+                message = stringResource(R.string.onboarding_unreachable),
+            ),
             onScanQr = {},
             onEnterManual = {},
             onUrlChange = {},
@@ -808,7 +820,7 @@ private fun DoneNotificationsLimitedPreview() {
 private fun SyncErrorPreview() {
     RebubbleTheme(dynamicColor = false) {
         OnboardingScreen(
-            state = OnboardingUiState.SyncError(),
+            state = OnboardingUiState.SyncError(stringResource(R.string.onboarding_sync_failed)),
             onScanQr = {},
             onEnterManual = {},
             onUrlChange = {},

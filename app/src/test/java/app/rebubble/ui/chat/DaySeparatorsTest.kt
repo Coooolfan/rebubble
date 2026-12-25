@@ -8,6 +8,7 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.util.Locale
 
 class DaySeparatorsTest {
 
@@ -100,5 +101,20 @@ class DaySeparatorsTest {
         assertEquals("Today", daySeparatorLabel(today, today, yesterday))
         assertEquals("Yesterday", daySeparatorLabel(yesterday, today, yesterday))
         assertEquals("Jul 12", daySeparatorLabel(LocalDate.of(2026, 7, 12), today, yesterday))
+    }
+
+    @Test
+    fun `daySeparatorLabel uses Chinese month day in Chinese locale`() {
+        val today = LocalDate.of(2026, 7, 17)
+        val yesterday = today.minusDays(1)
+        assertEquals(
+            "7月12日",
+            daySeparatorLabel(
+                LocalDate.of(2026, 7, 12),
+                today,
+                yesterday,
+                locale = Locale.SIMPLIFIED_CHINESE,
+            ),
+        )
     }
 }

@@ -57,6 +57,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -64,8 +66,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.rebubble.R
 import app.rebubble.data.media.CoilImageLoaderEntryPoint
 import app.rebubble.data.repo.ChatListItem
+import app.rebubble.data.repo.ChatPreviewTokens
 import app.rebubble.data.sync.SyncStatus
 import app.rebubble.ui.common.ChatAvatar
 import app.rebubble.ui.common.ChatAvatarSizeLarge
@@ -77,7 +81,6 @@ import coil3.ImageLoader
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.launch
 
-private const val SEARCH_COMING_SOON = "Search is coming soon."
 private val RowMinHeight = 76.dp
 private val HeaderIconSize = 32.dp
 private val UnreadBadgeSize = 20.dp
@@ -136,6 +139,7 @@ fun ChatListScreen(
     val listState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val searchComingSoon = stringResource(R.string.search_coming_soon)
     val syncStatus = when (uiState) {
         ChatListUiState.Loading -> SyncStatus.Idle
         is ChatListUiState.Empty -> uiState.syncStatus
@@ -184,7 +188,7 @@ fun ChatListScreen(
             SearchConversationsPill(
                 onClick = {
                     scope.launch {
-                        snackbarHostState.showSnackbar(SEARCH_COMING_SOON)
+                        snackbarHostState.showSnackbar(searchComingSoon)
                     }
                 },
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -285,7 +289,7 @@ private fun ChatListHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
-            text = "Rebubble",
+            text = stringResource(R.string.app_name),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
         )
@@ -315,7 +319,7 @@ private fun SettingsAvatarButton(
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = Icons.Outlined.Settings,
-                contentDescription = "Settings",
+                contentDescription = stringResource(R.string.settings),
                 modifier = Modifier.size(18.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -335,6 +339,7 @@ private fun StartChatFab(
     expanded: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val startChatLabel = stringResource(R.string.start_chat)
     ExtendedFloatingActionButton(
         onClick = onClick,
         expanded = expanded,
@@ -344,7 +349,7 @@ private fun StartChatFab(
             // Explicit semantics: the merged text was observed missing from the a11y tree on
             // device (unlabeled for TalkBack and undiscoverable by UI tests). Still required in
             // the collapsed state, where there is no label to merge at all.
-            .semantics { contentDescription = "Start chat" },
+            .semantics { contentDescription = startChatLabel },
         // M3 extended FAB uses shapes.large (16dp); the card's 18px was amended to match.
         shape = MaterialTheme.shapes.large,
         containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -358,7 +363,7 @@ private fun StartChatFab(
                 modifier = Modifier.size(20.dp),
             )
         },
-        text = { Text("Start chat") },
+        text = { Text(startChatLabel) },
     )
 }
 
@@ -390,7 +395,7 @@ private fun ChatFilterChips(
             FilterChip(
                 selected = isSelected,
                 onClick = { onFilterSelected(filter) },
-                label = { Text(text = filter.label) },
+                label = { Text(text = chatFilterLabel(filter)) },
                 // M3 filter chips show a leading checkmark when selected. Conveying selection by
                 // fill alone is also a colour-only state indicator (WCAG 1.4.1).
                 leadingIcon = if (isSelected) {
@@ -441,13 +446,14 @@ internal fun chatListRowDescription(
     preview: String?,
     relativeTime: String,
     unreadCount: Int,
+    unreadCountText: String? = null,
 ): String {
     val parts = buildList {
         add(title)
         if (!preview.isNullOrBlank()) add(preview)
         if (relativeTime.isNotEmpty()) add(relativeTime)
         if (unreadCount > 0) {
-            add(if (unreadCount == 1) "1 unread message" else "$unreadCount unread messages")
+            add(unreadCountText ?: if (unreadCount == 1) "1 unread message" else "$unreadCount unread messages")
         }
     }
     return parts.joinToString(separator = " ") { part ->
@@ -455,12 +461,14 @@ internal fun chatListRowDescription(
     }
 }
 
-private val ChatFilter.label: String
-    get() = when (this) {
-        ChatFilter.All -> "All"
-        ChatFilter.Unread -> "Unread"
-        ChatFilter.Groups -> "Groups"
-    }
+@Composable
+private fun chatFilterLabel(filter: ChatFilter): String = stringResource(
+    when (filter) {
+        ChatFilter.All -> R.string.filter_all
+        ChatFilter.Unread -> R.string.filter_unread
+        ChatFilter.Groups -> R.string.filter_groups
+    },
+)
 
 @Composable
 private fun ChatFilterEmptyState(
@@ -473,9 +481,9 @@ private fun ChatFilterEmptyState(
     ) {
         Text(
             text = when (filter) {
-                ChatFilter.All -> "No conversations yet"
-                ChatFilter.Unread -> "No unread conversations"
-                ChatFilter.Groups -> "No group conversations"
+                ChatFilter.All -> stringResource(R.string.no_conversations)
+                ChatFilter.Unread -> stringResource(R.string.no_unread_conversations)
+                ChatFilter.Groups -> stringResource(R.string.no_group_conversations)
             },
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -519,13 +527,13 @@ private fun ChatListEmptyState(
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "No conversations yet",
+            text = stringResource(R.string.no_conversations),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Messages you receive will appear here.",
+            text = stringResource(R.string.empty_conversations_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -540,18 +548,49 @@ private fun ChatListRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val timestamp by remember(item.lastMessageDate, nowMs) {
+    val nowLabel = stringResource(R.string.time_now)
+    val minutesFormat = stringResource(R.string.time_minutes_format)
+    val timestamp by remember(item.lastMessageDate, nowMs, nowLabel, minutesFormat) {
         derivedStateOf {
             val then = item.lastMessageDate ?: return@derivedStateOf ""
-            formatRelativeTimestamp(nowMs, then)
+            formatRelativeTimestamp(
+                nowMs = nowMs,
+                thenMs = then,
+                nowLabel = nowLabel,
+                minutesFormat = minutesFormat,
+            )
         }
     }
     val isUnread = item.unreadCount > 0
+    val attachmentPreview = stringResource(R.string.attachment_preview)
+    val groupEventPreview = stringResource(R.string.group_event_preview)
+    val namedGroupEventTitle = item.lastMessagePreview
+        ?.takeIf {
+            it.startsWith(ChatPreviewTokens.NAMED_GROUP_EVENT_PREFIX) &&
+                it.endsWith(ChatPreviewTokens.NAMED_GROUP_EVENT_SUFFIX)
+        }
+        ?.removePrefix(ChatPreviewTokens.NAMED_GROUP_EVENT_PREFIX)
+        ?.removeSuffix(ChatPreviewTokens.NAMED_GROUP_EVENT_SUFFIX)
+    val displayPreview = when {
+        item.lastMessagePreview == ChatPreviewTokens.ATTACHMENT_PREVIEW -> attachmentPreview
+        item.lastMessagePreview == ChatPreviewTokens.GROUP_EVENT_PREVIEW -> groupEventPreview
+        namedGroupEventTitle != null -> stringResource(
+            R.string.group_event_named_preview,
+            namedGroupEventTitle,
+        )
+        else -> item.lastMessagePreview
+    }
+    val unreadCountText = pluralStringResource(
+        R.plurals.unread_messages_count,
+        item.unreadCount,
+        item.unreadCount,
+    )
     val rowDescription = chatListRowDescription(
         title = item.title,
-        preview = item.lastMessagePreview,
+        preview = displayPreview,
         relativeTime = timestamp,
         unreadCount = item.unreadCount,
+        unreadCountText = unreadCountText,
     )
 
     Row(
@@ -562,7 +601,7 @@ private fun ChatListRow(
             // height, with zero headroom — and to 88dp at 250%, which a fixed 76dp box can only
             // deliver by clipping the preview line.
             .heightIn(min = RowMinHeight)
-            .clickable(onClick = onClick, onClickLabel = "Open conversation")
+            .clickable(onClick = onClick, onClickLabel = stringResource(R.string.open_conversation))
             // `clickable` already merges descendants, so TalkBack sees one node — but its label was
             // the raw concatenation of every child, monogram initials and a bare unread number
             // included ("MC, Maya Chen, …, 2"). An explicit description replaces that with one
@@ -592,9 +631,9 @@ private fun ChatListRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (!item.lastMessagePreview.isNullOrBlank()) {
+            if (!displayPreview.isNullOrBlank()) {
                 Text(
-                    text = item.lastMessagePreview,
+                    text = displayPreview,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (isUnread) FontWeight.SemiBold else null,
                     color = if (isUnread) {

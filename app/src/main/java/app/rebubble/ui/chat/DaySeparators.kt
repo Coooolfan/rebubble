@@ -28,18 +28,18 @@ sealed interface ChatTimelineItem {
     }
 }
 
-private val MONTH_DAY: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("MMM d", Locale.US)
-
 /**
  * Inserts day separators into a newest-first [messages] list.
  *
- * Labels: "Today" / "Yesterday" / "MMM d" (e.g. "Jul 12") relative to [nowMs] in [zone].
+ * Labels: localized today/yesterday/month-day relative to [nowMs] in [zone].
  */
 fun insertDaySeparators(
     messages: List<MessageEntity>,
     nowMs: Long,
     zone: ZoneId = ZoneId.systemDefault(),
+    todayLabel: String = "Today",
+    yesterdayLabel: String = "Yesterday",
+    locale: Locale = Locale.getDefault(),
 ): List<ChatTimelineItem> {
     if (messages.isEmpty()) return emptyList()
 
@@ -53,7 +53,7 @@ fun insertDaySeparators(
         if (currentDay != null && day != currentDay) {
             result.add(
                 ChatTimelineItem.DaySeparator(
-                    label = daySeparatorLabel(currentDay, today, yesterday),
+                    label = daySeparatorLabel(currentDay, today, yesterday, todayLabel, yesterdayLabel, locale),
                     dayEpochDay = currentDay.toEpochDay(),
                 ),
             )
@@ -67,7 +67,7 @@ fun insertDaySeparators(
     if (lastDay != null) {
         result.add(
             ChatTimelineItem.DaySeparator(
-                label = daySeparatorLabel(lastDay, today, yesterday),
+                label = daySeparatorLabel(lastDay, today, yesterday, todayLabel, yesterdayLabel, locale),
                 dayEpochDay = lastDay.toEpochDay(),
             ),
         )
@@ -79,8 +79,14 @@ internal fun daySeparatorLabel(
     day: LocalDate,
     today: LocalDate,
     yesterday: LocalDate,
+    todayLabel: String = "Today",
+    yesterdayLabel: String = "Yesterday",
+    locale: Locale = Locale.getDefault(),
 ): String = when (day) {
-    today -> "Today"
-    yesterday -> "Yesterday"
-    else -> MONTH_DAY.format(day)
+    today -> todayLabel
+    yesterday -> yesterdayLabel
+    else -> {
+        val pattern = if (locale.language == "zh") "M月d日" else "MMM d"
+        DateTimeFormatter.ofPattern(pattern, locale).format(day)
+    }
 }

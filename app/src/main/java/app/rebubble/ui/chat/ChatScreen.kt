@@ -32,8 +32,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -132,6 +134,8 @@ fun ChatScreen(
     val listState = rememberLazyListState()
     var selectedGuid by remember { mutableStateOf<String?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
+    val retryLabel = stringResource(R.string.retry)
+    val loadOlderFailedMessage = stringResource(R.string.chat_load_older_failed)
 
     // Newest-first list: first own bubble is the latest outbound message.
     val latestOwnGuid = remember(uiState.items) { latestOwnMessageGuid(uiState.items) }
@@ -152,7 +156,15 @@ fun ChatScreen(
 
     LaunchedEffect(uiState.transientError) {
         val message = uiState.transientError ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(message)
+        val actionLabel = if (message == loadOlderFailedMessage) retryLabel else null
+        val result = snackbarHostState.showSnackbar(
+            message = message,
+            actionLabel = actionLabel,
+            duration = if (actionLabel == null) SnackbarDuration.Short else SnackbarDuration.Long,
+        )
+        if (result == SnackbarResult.ActionPerformed) {
+            onLoadOlder()
+        }
         onTransientErrorShown()
     }
 

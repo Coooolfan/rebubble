@@ -182,6 +182,37 @@ class MessageRepositoryTest {
             assertEquals(42L, watermarkStore.get())
         }
 
+    @Test
+    fun `loadLatest requests DESC page without before, ingests via BACKFILL, leaves watermark untouched`() =
+        runBlocking {
+            seedChat()
+            watermarkStore.set(42L)
+
+            server.enqueue(
+                MockResponse().setResponseCode(200).setBody(
+                    envelope(
+                        "[${messageJson("m-latest", "latest history", dateCreated = 1200L, rowId = 12)}]"
+                    )
+                )
+            )
+
+            val count = withTimeout(10_000) {
+                repo.loadLatest(chatGuid = "chat-1", pageSize = 50)
+            }
+
+            assertEquals(1, count)
+            val recorded = server.takeRequest()
+            assertEquals("GET", recorded.method)
+            assertEquals("/api/v1/chat/chat-1/message", recorded.path?.substringBefore("?"))
+            assertEquals("DESC", recorded.requestUrl?.queryParameter("sort"))
+            assertEquals(null, recorded.requestUrl?.queryParameter("before"))
+            assertEquals("50", recorded.requestUrl?.queryParameter("limit"))
+
+            val rows = db.messageDao().observeMessages("chat-1", limit = 100).first()
+            assertEquals(listOf("m-latest"), rows.map { it.guid })
+            assertEquals(42L, watermarkStore.get())
+        }
+
     // --- 2. loadOlder de-dups -------------------------------------------------------------------
 
     @Test

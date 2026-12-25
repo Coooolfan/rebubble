@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -50,6 +51,7 @@ class ChatViewModel @Inject constructor(
     private val loadOlderMutex = Mutex()
     private val transientError = MutableStateFlow<String?>(null)
     private val pendingScrollToBottom = MutableStateFlow(false)
+    private var initialBackfillAttempted = false
 
     private val chatMeta = chatRepository.observeChats()
         .map { chats -> chats.find { it.guid == chatGuid } }
@@ -112,6 +114,24 @@ class ChatViewModel @Inject constructor(
         viewModelScope.launch {
             chatRepository.clearUnread(chatGuid)
         }
+        backfillInitialHistoryIfNeeded()
+    }
+
+    /**
+     * First-enter backfill after Room's first real emission. Incremental sync starts at the
+     * onboarding watermark, so older history can be absent even when the chat list has a preview.
+     * Fetch the latest page when local storage is empty; when only a small post-onboarding window
+     * exists, continue backwards from its oldest message. Fewer than [PAGE_SIZE] rows is the only
+     * cheap local signal that history may be incomplete; duplicates are merged by the ingestor.
+     */
+    private fun backfillInitialHistoryIfNeeded() {
+        if (initialBackfillAttempted || endReached.value) return
+        initialBackfillAttempted = true
+        viewModelScope.launch {
+            val localMessages = messagesFlow.first()
+            if (localMessages.size >= PAGE_SIZE) return@launch
+            loadHistory(beforeMs = localMessages.minOfOrNull { it.dateCreated })
+        }
     }
 
     /** Screen exit — clears suppression when this chat was the active one. */
@@ -171,33 +191,43 @@ class ChatViewModel @Inject constructor(
 
     /**
      * Backfill older messages. No-op while a call is in flight or after a short page marked
-     * [ChatUiState.endReached]. Uses the oldest local [MessageEntity.dateCreated] as `before`.
+     * [ChatUiState.endReached]. Uses the oldest local [MessageEntity.dateCreated] as `before`;
+     * when there are no local rows yet, fetches the latest page without `before` instead.
      */
     fun loadOlder() {
+        val oldest = uiState.value.items
+            .mapNotNull { item ->
+                when (item) {
+                    is ChatUiItem.Bubble -> item.message.dateCreated
+                    is ChatUiItem.GroupEvent -> item.dateCreated
+                    is ChatUiItem.DaySeparator -> null
+                }
+            }
+            .minOrNull()
+        loadHistory(beforeMs = oldest)
+    }
+
+    private fun loadHistory(beforeMs: Long?) {
         if (endReached.value) return
         if (loadOlderMutex.isLocked) return
         viewModelScope.launch {
             if (!loadOlderMutex.tryLock()) return@launch
             try {
                 if (endReached.value) return@launch
-                val oldest = uiState.value.items
-                    .mapNotNull { item ->
-                        when (item) {
-                            is ChatUiItem.Bubble -> item.message.dateCreated
-                            is ChatUiItem.GroupEvent -> item.dateCreated
-                            is ChatUiItem.DaySeparator -> null
-                        }
-                    }
-                    .minOrNull()
-                    ?: return@launch
-                val count = messageRepository.loadOlder(chatGuid, oldest, PAGE_SIZE)
+                transientError.value = null
+                val count = if (beforeMs == null) {
+                    messageRepository.loadLatest(chatGuid, PAGE_SIZE)
+                } else {
+                    messageRepository.loadOlder(chatGuid, beforeMs, PAGE_SIZE)
+                }
                 if (count < PAGE_SIZE) {
                     endReached.value = true
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // Leave endReached=false so scroll-up can retry after reconnect.
+                // Leave endReached=false and allow a later enter/retry after reconnect.
+                initialBackfillAttempted = false
                 transientError.value = appContext.getString(R.string.chat_load_older_failed)
             } finally {
                 loadOlderMutex.unlock()

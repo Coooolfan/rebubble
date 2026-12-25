@@ -32,10 +32,23 @@ open class MessageRepository @Inject constructor(
         messageDao.observeMessages(chatGuid, limit)
 
     /**
+     * Fetches the latest page without a `before` bound. Used when a chat has no local first
+     * screen and the initial history still needs to be backfilled.
+     *
      * @return count of messages **received** from the server page (not necessarily newly
      *   inserted — duplicates are merged by the ingestor).
      */
-    open suspend fun loadOlder(chatGuid: String, beforeMs: Long, pageSize: Int = 50): Int {
+    open suspend fun loadLatest(chatGuid: String, pageSize: Int = 50): Int =
+        loadPage(chatGuid = chatGuid, beforeMs = null, pageSize = pageSize)
+
+    /**
+     * @return count of messages **received** from the server page (not necessarily newly
+     *   inserted — duplicates are merged by the ingestor).
+     */
+    open suspend fun loadOlder(chatGuid: String, beforeMs: Long, pageSize: Int = 50): Int =
+        loadPage(chatGuid = chatGuid, beforeMs = beforeMs, pageSize = pageSize)
+
+    private suspend fun loadPage(chatGuid: String, beforeMs: Long?, pageSize: Int): Int {
         val dtos = apiCall {
             api.chatMessages(
                 g = chatGuid,

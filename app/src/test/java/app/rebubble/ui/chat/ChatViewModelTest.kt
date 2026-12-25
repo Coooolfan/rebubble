@@ -165,6 +165,10 @@ class ChatViewModelTest {
         }
     }
 
+    private suspend fun awaitTrue(predicate: () -> Boolean) = withTimeout(5_000) {
+        while (!predicate()) delay(10)
+    }
+
     private fun message(
         guid: String,
         dateCreated: Long,
@@ -268,6 +272,104 @@ class ChatViewModelTest {
         vm.loadOlder()
         delay(20)
         assertEquals(2, messageRepository.loadOlderCalls.size)
+    }
+
+    @Test
+    fun `onEnter backfills latest history when local messages are empty without duplicate concurrent calls`() =
+        runBlocking {
+            messageRepository.latestRows = listOf(message("history-1", dateCreated = 100L, text = "before pairing"))
+            val gate = CompletableDeferred<Unit>()
+            messageRepository.blockLoadLatest = gate
+
+            val vm = viewModel()
+            vm.onEnter()
+            awaitTrue { messageRepository.loadLatestCalls.size == 1 }
+            vm.onEnter()
+            delay(20)
+            assertEquals(1, messageRepository.loadLatestCalls.size)
+
+            gate.complete(Unit)
+            val state = awaitState(vm) {
+                it.items.any { item ->
+                    item is ChatUiItem.Bubble && item.message.guid == "history-1"
+                }
+            }
+            assertTrue(state.items.isNotEmpty())
+            awaitState(vm) { it.endReached }
+            assertTrue(messageRepository.loadOlderCalls.isEmpty())
+
+            vm.onEnter()
+            delay(20)
+            assertEquals(1, messageRepository.loadLatestCalls.size)
+        }
+
+    @Test
+    fun `onEnter with a full latest page leaves endReached false so older pagination continues`() = runBlocking {
+        messageRepository.latestRows = (0 until 50).map { index ->
+            message("history-$index", dateCreated = 1_000L - index)
+        }
+
+        val vm = viewModel()
+        vm.onEnter()
+        val state = awaitState(vm) {
+            it.items.filterIsInstance<ChatUiItem.Bubble>().size == 50
+        }
+        assertFalse(state.endReached)
+        assertEquals(1, messageRepository.loadLatestCalls.size)
+
+        vm.loadOlder()
+        awaitTrue { messageRepository.loadOlderCalls.isNotEmpty() }
+        assertEquals(951L, messageRepository.loadOlderCalls.single().beforeMs)
+    }
+
+    @Test
+    fun `onEnter with only a small post-onboarding window backfills before its oldest message`() = runBlocking {
+        db.messageDao().insertAll(listOf(message("post-pairing", dateCreated = 2_000L)))
+        messageRepository.nextResult = 20
+
+        val vm = viewModel()
+        vm.onEnter()
+
+        awaitTrue { messageRepository.loadOlderCalls.isNotEmpty() }
+        assertEquals(2_000L, messageRepository.loadOlderCalls.single().beforeMs)
+        assertTrue(messageRepository.loadLatestCalls.isEmpty())
+    }
+
+    @Test
+    fun `empty server history marks endReached and does not loop requests`() = runBlocking {
+        val vm = viewModel()
+        vm.onEnter()
+
+        awaitState(vm) { it.endReached }
+        assertEquals(1, messageRepository.loadLatestCalls.size)
+        assertNull(vm.uiState.value.transientError)
+
+        vm.onEnter()
+        delay(20)
+        assertEquals(1, messageRepository.loadLatestCalls.size)
+    }
+
+    @Test
+    fun `initial backfill failure is retryable when local messages are still empty`() = runBlocking {
+        messageRepository.throwOnLoadLatest = IOException("offline")
+
+        val vm = viewModel()
+        vm.onEnter()
+        val errored = awaitState(vm) { it.transientError != null }
+        assertEquals("Couldn't load older messages.", errored.transientError)
+        assertEquals(1, messageRepository.loadLatestCalls.size)
+
+        vm.clearTransientError()
+        messageRepository.throwOnLoadLatest = null
+        messageRepository.latestRows = listOf(message("history-after-retry", dateCreated = 100L))
+        vm.loadOlder()
+
+        awaitState(vm) {
+            it.items.any { item ->
+                item is ChatUiItem.Bubble && item.message.guid == "history-after-retry"
+            }
+        }
+        assertEquals(2, messageRepository.loadLatestCalls.size)
     }
 
     @Test
@@ -522,20 +624,42 @@ class ChatViewModelTest {
 
     private class ControllableMessageRepository(
         api: BlueBubblesApi,
-        db: RebubbleDatabase,
+        private val database: RebubbleDatabase,
         ingestor: MessageIngestor,
-    ) : MessageRepository(api, db.messageDao(), ingestor) {
+    ) : MessageRepository(api, database.messageDao(), ingestor) {
         data class Call(val chatGuid: String, val beforeMs: Long, val pageSize: Int)
+        data class LatestCall(val chatGuid: String, val pageSize: Int)
 
         val loadOlderCalls = mutableListOf<Call>()
+        val loadLatestCalls = mutableListOf<LatestCall>()
         var nextResult: Int = 50
+        var latestRows: List<MessageEntity> = emptyList()
+        var nextLatestResult: Int? = null
         var blockLoadOlder: CompletableDeferred<Unit>? = null
+        var blockLoadLatest: CompletableDeferred<Unit>? = null
         var throwOnLoadOlder: Throwable? = null
+        var throwOnLoadLatest: Throwable? = null
         private val inFlight = AtomicInteger(0)
+
+        override suspend fun loadLatest(chatGuid: String, pageSize: Int): Int {
+            val n = inFlight.incrementAndGet()
+            assertEquals("concurrent history load", 1, n)
+            try {
+                loadLatestCalls += LatestCall(chatGuid, pageSize)
+                blockLoadLatest?.await()
+                throwOnLoadLatest?.let { throw it }
+                if (latestRows.isNotEmpty()) {
+                    database.messageDao().insertAll(latestRows)
+                }
+                return nextLatestResult ?: latestRows.size
+            } finally {
+                inFlight.decrementAndGet()
+            }
+        }
 
         override suspend fun loadOlder(chatGuid: String, beforeMs: Long, pageSize: Int): Int {
             val n = inFlight.incrementAndGet()
-            assertEquals("concurrent loadOlder", 1, n)
+            assertEquals("concurrent history load", 1, n)
             try {
                 loadOlderCalls += Call(chatGuid, beforeMs, pageSize)
                 blockLoadOlder?.await()

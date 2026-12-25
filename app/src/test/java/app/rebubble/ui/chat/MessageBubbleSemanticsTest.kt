@@ -63,7 +63,7 @@ class MessageBubbleSemanticsTest {
                 item = item,
                 isSms = false,
                 selected = selected,
-                onLongPress = {},
+                onLongPress = null,
                 onTap = onTap,
                 onRetry = {},
                 onDownloadAttachment = {},

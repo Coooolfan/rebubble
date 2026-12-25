@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -228,14 +229,16 @@ fun MessageBubble(
                 }
                 val text = item.message.text
                 if (!text.isNullOrBlank()) {
-                    Text(
-                        text = text,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = contentColor,
-                        modifier = Modifier.padding(
-                            horizontal = if (item.attachments.isEmpty()) 0.dp else 8.dp,
-                        ),
-                    )
+                    SelectionContainer {
+                        Text(
+                            text = text,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = contentColor,
+                            modifier = Modifier.padding(
+                                horizontal = if (item.attachments.isEmpty()) 0.dp else 8.dp,
+                            ),
+                        )
+                    }
                 }
             }
         }

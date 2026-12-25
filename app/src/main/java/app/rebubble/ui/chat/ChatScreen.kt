@@ -276,7 +276,7 @@ fun ChatScreen(
                                     isSms = uiState.isSms,
                                     selected = selectedGuid == item.message.guid,
                                     showDeliveryReceipt = item.message.guid == latestOwnGuid,
-                                    // Tap reveals timestamp; long-press reserved for a future menu.
+                                    // Tap reveals the timestamp; the text body owns long-press selection/copy.
                                     // Left null on purpose: MessageBubble only advertises the
                                     // long-press action to accessibility services when a real
                                     // handler exists. M2's action sheet supplies one.

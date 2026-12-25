@@ -1,6 +1,7 @@
 package app.rebubble.data.sync
 
 import androidx.datastore.core.DataStore
+import androidx.test.core.app.ApplicationProvider
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import app.rebubble.data.local.InMemoryDatabaseFactory
@@ -109,7 +110,11 @@ class ReconcilerTest {
             urlValue = contactServer.url("/").toString(),
             passwordValue = "pw",
         )
-        return ContactRepository(api = testBlueBubblesApi(credentials), contactDao = db.contactDao())
+        return ContactRepository(
+            api = testBlueBubblesApi(credentials),
+            contactDao = db.contactDao(),
+            context = ApplicationProvider.getApplicationContext(),
+        )
     }
 
     private fun reconciler(pageLimit: Int = 1000): Reconciler {

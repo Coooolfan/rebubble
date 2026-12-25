@@ -1,5 +1,6 @@
 package app.rebubble.data.repo
 
+import androidx.test.core.app.ApplicationProvider
 import app.rebubble.data.local.InMemoryDatabaseFactory
 import app.rebubble.data.local.RebubbleDatabase
 import app.rebubble.data.local.entity.ContactEntity
@@ -9,7 +10,9 @@ import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -17,6 +20,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.File
+import java.util.Base64
 
 /**
  * [ContactRepository.syncContacts] pulls `GET /contact` into [app.rebubble.data.local.dao.ContactDao]:
@@ -49,7 +54,11 @@ class ContactRepositoryTest {
             urlValue = server.url("/").toString(),
             passwordValue = "pw",
         )
-        return ContactRepository(api = testBlueBubblesApi(credentials), contactDao = db.contactDao())
+        return ContactRepository(
+            api = testBlueBubblesApi(credentials),
+            contactDao = db.contactDao(),
+            context = ApplicationProvider.getApplicationContext(),
+        )
     }
 
     private fun envelope(dataArrayJson: String) =
@@ -83,6 +92,7 @@ class ContactRepositoryTest {
             // 2 addresses, each with a distinct normalized form -> 4 rows, no extra duplicate.
             assertEquals(4, all.size)
             assertNull(all["+1 (555) 010-0001"]?.avatarPath)
+            assertTrue(server.takeRequest().path.orEmpty().contains("extraProperties=avatar"))
         }
 
     @Test
@@ -107,6 +117,59 @@ class ContactRepositoryTest {
             assertEquals(1, all.size)
             assertEquals("+15551234567", all.single().address)
         }
+
+    // --- avatars -------------------------------------------------------------------------------
+
+    @Test
+    fun `syncContacts persists a data-uri avatar and reuses the path for normalized rows`() = runBlocking {
+        val pngBase64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ" +
+            "AAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                envelope(
+                    """[{
+                        "id": 7,
+                        "displayName": "Maya Chen",
+                        "avatar": "data:image/png;base64,${pngBase64}",
+                        "phoneNumbers": [{"address": "+1 (555) 010-0001", "id": 101}],
+                        "emails": []
+                    }]"""
+                )
+            )
+        )
+
+        repository().syncContacts()
+
+        val all = db.contactDao().getAll().associateBy { it.address }
+        val avatarPath = all["+1 (555) 010-0001"]?.avatarPath
+        assertNotNull(avatarPath)
+        assertEquals(avatarPath, all["+15550100001"]?.avatarPath)
+        val avatarFile = File(avatarPath!!)
+        assertTrue(avatarFile.isFile)
+        assertArrayEquals(Base64.getDecoder().decode(pngBase64), avatarFile.readBytes())
+    }
+
+    @Test
+    fun `syncContacts keeps the contact row when its avatar is malformed`() = runBlocking {
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                envelope(
+                    """[{
+                        "displayName": "Maya Chen",
+                        "avatar": "!!!",
+                        "phoneNumbers": [{"address": "+15550100001", "id": 101}],
+                        "emails": []
+                    }]"""
+                )
+            )
+        )
+
+        repository().syncContacts()
+
+        val row = db.contactDao().getAll().single { it.address == "+15550100001" }
+        assertEquals("Maya Chen", row.displayName)
+        assertNull(row.avatarPath)
+    }
 
     // --- displayName precedence -----------------------------------------------------------------
 

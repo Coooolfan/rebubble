@@ -81,8 +81,11 @@ interface BlueBubblesApi {
     @POST("fcm/device")
     suspend fun addFcmDevice(@Body b: FcmDeviceRequest): Envelope<JsonObject?>
 
+    /** `extraProperties=avatar` asks the server to include each contact's base64 photo blob. */
     @GET("contact")
-    suspend fun contacts(): Envelope<List<ContactDto>>
+    suspend fun contacts(
+        @Query("extraProperties") extraProperties: String = "avatar",
+    ): Envelope<List<ContactDto>>
 
     /**
      * Streams attachment bytes. Callers must consume [ResponseBody] without buffering the whole

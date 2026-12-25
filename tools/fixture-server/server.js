@@ -415,7 +415,8 @@ app.get("/api/v1/contact", requireGuid, (_req, res) => {
           displayName: "Maya Chen",
           nickname: null,
           birthday: null,
-          avatar: "",
+          avatar:
+            "iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAACSklEQVR42u2awU3DQBBFk5Hv1EAPEVJEBaECJCQKyAFqoQUuSQWkAi6IHhAlpIGIWxSJrLHX8//shL+3xM7O7Ns3YyfO/OHpe6ZRHiYEAiRAAiRAAiRAAiRAGgIkQP6jayGJr91z6dD16uWfAuqBUjotBFbXLJrSB8mYuhRoAjFZLjqg2YINAi2Go5IlpUOb31JnT4hi2emgY+lOOqhJj9rS3et96dDqcTs8IqJhzxGPfYbT6UFTh8mdUdhXjYFoTk8ejqlpg/7UZxSaCpt8JbJcdIbM4HtFs2bLijBPW4B8V0VjZJz6QqynZ07HKrN07pA90p00C1DJavQml+b3qjIZFAqIc62BRpFBcYCYt3O4WDJIgAQoJSBmA4JGlEEC1Aig8P+pgPKRQQLUDqB2qswxExkkQE0BOrrNf8h3jNj0c7HwTuQeXSUWAShKIkRcw+XKbEOrxy1oV1RicYBoEuH0gRvEaUbQKPASW2+WqedXD2oAEG6T0frwDEKshECHWmK+6+HQYfcgr1XR6AQ06fVmudgfqj++2B+YdGagP5KfHR9376cvP6+sgs7py5u3W0LaHR+N77RoTFiD+tGMkqi/MHGYulzW8G2yQDrDu/XAMxG74lxidSn21FrdJc9RJWuhrBb7w28QZ9/kF7ibQeSmQ/PILpWOV1Z2qXS8ctPvQWBALevjkqFdNp3pearEYICy6DMxWxkkQCGActXXlJxlkAAJkAAJkAAJkAAJ0KjBearpO+pylkECFAUoV5VVZyuDkICySDQlzx+ERvI6XFbHPgAAAABJRU5ErkJggg==",
           sourceType: "db",
           phoneNumbers: [{ address: "+15550100001", id: 1 }],
           emails: [],

@@ -129,6 +129,7 @@ class SyncWorkerTest {
                 )
             ),
             contactDao = db.contactDao(),
+            context = context,
         ),
         pageLimit = 10,
     )
